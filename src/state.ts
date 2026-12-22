@@ -1,5 +1,10 @@
 import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
+
+export function getDefaultWorkDir(): string {
+  return process.env.WORK_DIR?.trim() || path.join(os.tmpdir(), 'nightcrew-work');
+}
 
 const RUNS_DIR = path.resolve(process.cwd(), 'runs');
 const LOG_FILE = path.join(RUNS_DIR, 'night-shift.log');
@@ -63,7 +68,7 @@ const defaultState: WorkflowState = {
   processedKeys: [],
   currentIndex: 0,
   results: [],
-  workDir: path.resolve(process.cwd(), 'runs', 'work-repo'),
+  workDir: getDefaultWorkDir(),
   error: null,
   timestamp: new Date().toISOString()
 };
@@ -77,13 +82,14 @@ export function loadState(): WorkflowState {
       return {
         ...defaultState,
         ...parsed,
+        workDir: parsed.workDir || getDefaultWorkDir(),
         processedKeys: Array.isArray(parsed.processedKeys) ? parsed.processedKeys : []
       };
     } catch (err) {
       logMessage(`Warning: failed to load state file: ${err}`);
     }
   }
-  return { ...defaultState, processedKeys: [] };
+  return { ...defaultState, processedKeys: [], workDir: getDefaultWorkDir() };
 }
 
 export function saveState(state: WorkflowState): void {
@@ -119,6 +125,7 @@ export function loadCheckpoint(): WorkflowState | null {
       return {
         ...defaultState,
         ...parsed,
+        workDir: parsed.workDir || getDefaultWorkDir(),
         processedKeys: Array.isArray(parsed.processedKeys) ? parsed.processedKeys : []
       };
     } catch (err) {

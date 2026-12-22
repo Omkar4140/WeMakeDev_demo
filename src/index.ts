@@ -102,12 +102,13 @@ export async function executeWorkflow(isNightly: boolean): Promise<void> {
     logMessage('Omega night shift completed all steps successfully.');
 
   } catch (err: any) {
-    logMessage(`Fatal error in night shift orchestrator: ${err.message}`);
-    state.error = err.message;
+    const message = err?.message ?? String(err);
+    logMessage(`Fatal error in night shift orchestrator: ${message}`);
+    state.error = message;
     state.step = 'FAILED';
     writeCheckpoint(state);
     saveState(state);
-    process.exit(1);
+    throw err;
   }
 }
 
@@ -130,7 +131,12 @@ async function main() {
       const elapsedMinutes = ((Date.now() - startTime) / 60000).toFixed(1);
       logMessage(`Nightly cycle ${cycle} started (elapsed: ${elapsedMinutes} minutes)`);
 
-      await executeWorkflow(true);
+      try {
+        await executeWorkflow(true);
+      } catch (err: any) {
+        const message = err?.message ?? String(err);
+        logMessage(`Nightly cycle ${cycle} failed: ${message}. Will continue after pause.`);
+      }
 
       const remainingMs = maxDurationMs - (Date.now() - startTime);
       if (remainingMs <= 0) {
@@ -141,7 +147,13 @@ async function main() {
       await new Promise(resolve => setTimeout(resolve, Math.min(cyclePauseMs, remainingMs)));
     }
   } else {
-    await executeWorkflow(false);
+    try {
+      await executeWorkflow(false);
+    } catch (err: any) {
+      const message = err?.message ?? String(err);
+      logMessage(`Workflow run failed: ${message}`);
+      process.exit(1);
+    }
   }
 }
 

@@ -1,16 +1,19 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { WorkflowState } from '../src/state.js';
 import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 
 describe('Omega Night Shift Agent System with Temp Folder', () => {
   let tempDir: string;
 
   beforeEach(() => {
-    tempDir = fs.mkdtempSync(path.join(process.cwd(), 'runs-test-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'runs-test-'));
+    vi.spyOn(process, 'cwd').mockReturnValue(tempDir);
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     try {
       fs.rmSync(tempDir, { recursive: true, force: true });
     } catch {}
@@ -20,6 +23,7 @@ describe('Omega Night Shift Agent System with Temp Folder', () => {
     const testState: WorkflowState = {
       step: 'SCOUT',
       issues: [{ key: 'TEST-1', severity: 'LOW', component: 'src/foo.ts', message: 'Test issue' }],
+      processedKeys: [],
       currentIndex: 0,
       results: [],
       workDir: path.join(tempDir, 'work'),
