@@ -1,14 +1,12 @@
 {
-  "name": "tech-debt-night-crew",
+  "name": "wemakedev_demo",
   "version": "1.0.0",
-  "description": "Omega agent team for automated tech debt remediation",
-  "main": "dist/index.js",
+  "description": "Omega night shift agent demo",
+  "main": "src/index.ts",
   "scripts": {
-    "build": "tsc",
-    "start": "node dist/cli.js",
-    "once": "node dist/cli.js once",
-    "nightly": "node dist/cli.js nightly",
-    "test": "jest"
+    "once": "tsx src/index.ts",
+    "nightly": "tsx src/index.ts --nightly",
+    "test": "vitest run"
   },
   "keywords": [
     "omega",
@@ -20,16 +18,15 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@future-agi/omega-core": "^1.0.0",
-    "@future-agi/omega-memory": "^1.0.0",
-    "@future-agi/omega-sdk": "^1.0.0",
+    "@future-agi/omega-core": "^1.9.0",
+    "@future-agi/omega-memory": "^1.9.0",
+    "@future-agi/omega-sdk": "^1.9.0",
     "dotenv": "^16.4.5"
   },
   "devDependencies": {
-    "@types/jest": "^29.5.12",
-    "@types/node": "^20.11.24",
-    "jest": "^29.7.0",
-    "ts-jest": "^29.1.2",
-    "typescript": "^5.3.3"
+    "@types/node": "^20.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^1.0.0"
   }
 }
