@@ -45,6 +45,7 @@ export interface IssueResult {
 export interface WorkflowState {
   step: 'IDLE' | 'SCOUT' | 'FIXER' | 'GATEKEEPER' | 'REPORTER' | 'COMPLETED' | 'FAILED';
   issues: Issue[];
+  processedKeys: string[];
   currentIndex: number;
   currentIssue?: Issue;
   results: IssueResult[];
@@ -59,6 +60,7 @@ export interface WorkflowState {
 const defaultState: WorkflowState = {
   step: 'IDLE',
   issues: [],
+  processedKeys: [],
   currentIndex: 0,
   results: [],
   workDir: path.resolve(process.cwd(), 'runs', 'work-repo'),
@@ -71,12 +73,17 @@ export function loadState(): WorkflowState {
   if (fs.existsSync(STATE_FILE)) {
     try {
       const data = fs.readFileSync(STATE_FILE, 'utf8');
-      return JSON.parse(data);
+      const parsed = JSON.parse(data);
+      return {
+        ...defaultState,
+        ...parsed,
+        processedKeys: Array.isArray(parsed.processedKeys) ? parsed.processedKeys : []
+      };
     } catch (err) {
       logMessage(`Warning: failed to load state file: ${err}`);
     }
   }
-  return { ...defaultState };
+  return { ...defaultState, processedKeys: [] };
 }
 
 export function saveState(state: WorkflowState): void {
@@ -108,7 +115,12 @@ export function loadCheckpoint(): WorkflowState | null {
   if (fs.existsSync(CHECKPOINT_FILE)) {
     try {
       const data = fs.readFileSync(CHECKPOINT_FILE, 'utf8');
-      return JSON.parse(data);
+      const parsed = JSON.parse(data);
+      return {
+        ...defaultState,
+        ...parsed,
+        processedKeys: Array.isArray(parsed.processedKeys) ? parsed.processedKeys : []
+      };
     } catch (err) {
       logMessage(`Warning: failed to load checkpoint: ${err}`);
     }

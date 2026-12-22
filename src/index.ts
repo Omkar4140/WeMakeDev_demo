@@ -1,74 +1,68 @@
 import * as dotenv from 'dotenv';
-import * as path from 'path';
-import { defineWorkflow } from '@future-agi/omega-core';
-import { loadState, saveState, logMessage, writeCheckpoint, loadCheckpoint, WorkflowState } from './state.js';
+import { loadState, saveState, logMessage, writeCheckpoint, loadCheckpoint } from './state.js';
 import { runScout } from './scout.js';
-import { runFixer } from './fixer.js';
-import { runGatekeeper } from './gatekeeper.js';
+import { runIssueThroughOmega } from './omega.js';
 import { runReporter } from './reporter.js';
 
 dotenv.config();
 
-const nightShiftWorkflow = defineWorkflow({
-  name: 'tech-debt-night-shift',
-  steps: [
-    { id: 'scout', kind: 'agent' },
-    { id: 'fixer', kind: 'agent' },
-    { id: 'gatekeeper', kind: 'agent' },
-    { id: 'reporter', kind: 'agent' }
-  ]
-});
+function parseNumberEnv(name: string, fallback: number): number {
+  const raw = process.env[name];
+  if (raw === undefined || raw.trim() === '') {
+    return fallback;
+  }
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
+}
 
 export async function executeWorkflow(isNightly: boolean): Promise<void> {
   logMessage(`Omega night shift orchestrator started (nightly: ${isNightly})`);
 
   let state = loadCheckpoint() || loadState();
+  if (!Array.isArray(state.processedKeys)) {
+    state.processedKeys = [];
+  }
+  const maxIssuesPerCycle = parseNumberEnv('MAX_ISSUES_PER_CYCLE', 3);
 
   try {
     // Step 1: Scout
-    if (state.step === 'IDLE' || state.step === 'SCOUT') {
+    if (state.step === 'IDLE' || state.step === 'SCOUT' || state.step === 'COMPLETED' || state.step === 'FAILED') {
       state.step = 'SCOUT';
       logMessage('Executing step: scout');
-      const issues = await runScout();
-      state.issues = issues;
+      const allIssues = await runScout();
+      const processedSet = new Set(state.processedKeys);
+      state.issues = allIssues
+        .filter(issue => !processedSet.has(issue.key))
+        .slice(0, maxIssuesPerCycle);
       state.currentIndex = 0;
-      state.results = [];
+      if (!Array.isArray(state.results)) {
+        state.results = [];
+      }
+      state.error = null;
       state.step = 'FIXER';
       writeCheckpoint(state);
       saveState(state);
     }
 
     // Step 2 & 3: Fixer & Gatekeeper loop over issues
-    while (state.currentIndex < state.issues.length) {
+    let processedThisCycle = 0;
+    while (state.currentIndex < state.issues.length && processedThisCycle < maxIssuesPerCycle) {
       const issue = state.issues[state.currentIndex];
-      state.currentIssue = issue;
-      logMessage(`Processing issue [${state.currentIndex + 1}/${state.issues.length}]: ${issue.key} - ${issue.message}`);
-
-      // Fixer step
-      state.step = 'FIXER';
-      writeCheckpoint(state);
-      saveState(state);
-
-      const fixed = await runFixer(issue, state.workDir);
-      if (!fixed) {
-        state.results.push({
-          issueKey: issue.key,
-          attempted: true,
-          success: false,
-          error: 'Fixer agent failed or timed out during code modification.'
-        });
+      if (state.processedKeys.includes(issue.key)) {
         state.currentIndex++;
         writeCheckpoint(state);
         saveState(state);
         continue;
       }
+      state.currentIssue = issue;
+      logMessage(`Processing issue [${state.currentIndex + 1}/${state.issues.length}]: ${issue.key} - ${issue.message}`);
 
-      // Gatekeeper step
-      state.step = 'GATEKEEPER';
+      // Fixer & Gatekeeper via Omega workflow
+      state.step = 'FIXER';
       writeCheckpoint(state);
       saveState(state);
 
-      const gateRes = await runGatekeeper(issue, state.workDir);
+      const gateRes = await runIssueThroughOmega(issue, state.workDir);
       if (gateRes.success) {
         state.results.push({
           issueKey: issue.key,
@@ -85,6 +79,10 @@ export async function executeWorkflow(isNightly: boolean): Promise<void> {
         });
       }
 
+      if (!state.processedKeys.includes(issue.key)) {
+        state.processedKeys.push(issue.key);
+      }
+      processedThisCycle++;
       state.currentIndex++;
       writeCheckpoint(state);
       saveState(state);
@@ -118,28 +116,29 @@ async function main() {
   const isNightly = args.includes('--nightly');
 
   if (isNightly) {
-    const stopTimeEnv = process.env.STOP_TIME || '06:00';
-    logMessage(`Starting nightly scheduled run. Will loop until ${stopTimeEnv} or completion.`);
+    const startTime = Date.now();
+    const nightlyHours = parseNumberEnv('NIGHTLY_HOURS', 7);
+    const maxDurationMs = nightlyHours * 60 * 60 * 1000;
+    const cyclePauseMinutes = parseNumberEnv('CYCLE_PAUSE_MINUTES', 15);
+    const cyclePauseMs = cyclePauseMinutes * 60 * 1000;
+    let cycle = 0;
 
-    while (true) {
-      const now = new Date();
-      const currentTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      
-      if (currentTimeStr === stopTimeEnv) {
-        logMessage(`Reached stop time ${stopTimeEnv}. Exiting nightly loop.`);
-        break;
-      }
+    logMessage(`Starting nightly scheduled run for ${nightlyHours} hours.`);
+
+    while (Date.now() - startTime < maxDurationMs) {
+      cycle++;
+      const elapsedMinutes = ((Date.now() - startTime) / 60000).toFixed(1);
+      logMessage(`Nightly cycle ${cycle} started (elapsed: ${elapsedMinutes} minutes)`);
 
       await executeWorkflow(true);
 
-      const state = loadState();
-      if (state.step === 'COMPLETED' || state.step === 'FAILED') {
-        logMessage('Nightly run finished pass. Exiting...');
+      const remainingMs = maxDurationMs - (Date.now() - startTime);
+      if (remainingMs <= 0) {
+        logMessage(`Reached NIGHTLY_HOURS limit (${nightlyHours}h) after cycle ${cycle}. Exiting nightly loop.`);
         break;
       }
 
-      // Sleep for 5 minutes before checking again
-      await new Promise(resolve => setTimeout(resolve, 300000));
+      await new Promise(resolve => setTimeout(resolve, Math.min(cyclePauseMs, remainingMs)));
     }
   } else {
     await executeWorkflow(false);
