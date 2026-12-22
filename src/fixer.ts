@@ -1,6 +1,5 @@
 import * as child_process from 'child_process';
 import * as fs from 'fs';
-import * as path from 'path';
 import { logMessage, Issue } from './state.js';
 
 export async function runFixer(issue: Issue, workDir: string): Promise<boolean> {
@@ -10,7 +9,6 @@ export async function runFixer(issue: Issue, workDir: string): Promise<boolean> 
     fs.mkdirSync(workDir, { recursive: true });
   }
 
-  // Ensure git repo in workDir
   try {
     child_process.execSync('git status', { cwd: workDir, stdio: 'ignore' });
   } catch {
@@ -28,8 +26,8 @@ export async function runFixer(issue: Issue, workDir: string): Promise<boolean> 
     // maybe already on branch
   }
 
-  const prompt = `Fix the following SonarQube issue in ${issue.file || '.'}: ${issue.message}. Make minimal, clean code changes.`;
-  const timeoutMs = 600 * 1000; // 600 seconds
+  const prompt = `Fix the following SonarQube issue in ${issue.file || '.'} (line ${issue.line || 'unknown'}): ${issue.message}. Rule: ${issue.rule || 'unknown'}. Make minimal, clean code changes.`;
+  const timeoutMs = 600 * 1000;
 
   const cmd = `tirion --prompt "${prompt.replace(/"/g, '\\"')}" --cd "${workDir}" --prompt-permission-mode fail-on-ask --timeout 600`;
   logMessage(`Executing fixer command: ${cmd}`);

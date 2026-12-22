@@ -1,14 +1,5 @@
 import * as fs from 'fs';
-import * as path from 'path';
-import { logMessage } from './state.js';
-
-export interface Issue {
-  key: string;
-  severity: string;
-  component: string;
-  message: string;
-  file?: string;
-}
+import { logMessage, Issue } from './state.js';
 
 export async function runScout(): Promise<Issue[]> {
   logMessage('Scout agent started: calling SonarQube Cloud API...');
@@ -17,14 +8,9 @@ export async function runScout(): Promise<Issue[]> {
   const sonarUrl = process.env.SONAR_HOST_URL || 'https://sonarcloud.io';
 
   if (!token || !projectKey) {
-    logMessage('Warning: SONAR_TOKEN or SONAR_PROJECT_KEY not provided. Using mock/sample open issues for demonstration.');
-    return [
-      { key: 'ISSUE-1', severity: 'LOW', component: 'src/utils.ts', message: 'Unused variable in utils', file: 'src/utils.ts' },
-      { key: 'ISSUE-2', severity: 'LOW', component: 'src/index.ts', message: 'Missing return type on helper', file: 'src/index.ts' },
-      { key: 'ISSUE-3', severity: 'LOW', component: 'src/config.ts', message: 'Prefer const over let', file: 'src/config.ts' },
-      { key: 'ISSUE-4', severity: 'LOW', component: 'src/logger.ts', message: 'Console log statement found', file: 'src/logger.ts' },
-      { key: 'ISSUE-5', severity: 'LOW', component: 'src/helper.ts', message: 'Empty block statement', file: 'src/helper.ts' }
-    ];
+    const errMsg = 'SONAR_TOKEN and SONAR_PROJECT_KEY must be set. Removing all mock/fallback issues as required.';
+    logMessage(`Error: ${errMsg}`);
+    throw new Error(errMsg);
   }
 
   try {
@@ -37,28 +23,35 @@ export async function runScout(): Promise<Issue[]> {
     });
 
     if (!response.ok) {
-      throw new Error(`SonarQube API returned status ${response.status}`);
+      throw new Error(`SonarQube API returned status ${response.status} ${response.statusText}`);
     }
 
     const data: any = await response.json();
     const rawIssues = data.issues || [];
 
-    const issues: Issue[] = rawIssues.map((item: any) => ({
-      key: item.key,
-      severity: item.severity,
-      component: item.component,
-      message: item.message,
-      file: item.component.includes(':') ? item.component.split(':')[1] : item.component
-    }));
+    const issues: Issue[] = rawIssues.map((item: any) => {
+      const component = item.component || '';
+      const file = component.includes(':') ? component.split(':')[1] : component;
+      return {
+        key: item.key,
+        rule: item.rule,
+        severity: item.severity,
+        component,
+        message: item.message,
+        file,
+        line: item.line
+      };
+    });
 
-    // Filter for single file / easiest low severity issues, pick top 5
-    const filtered = issues.filter(i => i.severity === 'LOW').slice(0, 5);
-    logMessage(`Scout found ${filtered.length} easy issues.`);
+    // Pick up to 5 low-severity single-file issues
+    const filtered = issues
+      .filter((i: Issue) => i.severity === 'LOW' && i.file && !i.file.includes('*'))
+      .slice(0, 5);
+
+    logMessage(`Scout found ${filtered.length} low-severity single-file issues.`);
     return filtered;
-  } catch (err) {
-    logMessage(`Error calling SonarQube API: ${err}. Falling back to default list.`);
-    return [
-      { key: 'ISSUE-MOCK-1', severity: 'LOW', component: 'src/main.ts', message: 'Minor style issue', file: 'src/main.ts' }
-    ];
+  } catch (err: any) {
+    logMessage(`Error calling SonarQube API: ${err.message}. Ending run as failed.`);
+    throw new Error(`SonarQube API call failed: ${err.message}`);
   }
 }

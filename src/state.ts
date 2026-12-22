@@ -4,6 +4,7 @@ import * as path from 'path';
 const RUNS_DIR = path.resolve(process.cwd(), 'runs');
 const LOG_FILE = path.join(RUNS_DIR, 'night-shift.log');
 const STATE_FILE = path.join(RUNS_DIR, 'state.json');
+const CHECKPOINT_FILE = path.join(RUNS_DIR, 'checkpoint.json');
 
 export function ensureRunsDir(): void {
   if (!fs.existsSync(RUNS_DIR)) {
@@ -20,27 +21,49 @@ export function logMessage(message: string): void {
   } catch (err) {
     console.error('Failed to write log:', err);
   }
-  console.log(`[LOG] ${message}`);
+  console.log(`[${timestamp}] ${message}`);
+}
+
+export interface Issue {
+  key: string;
+  rule?: string;
+  severity: string;
+  component: string;
+  message: string;
+  file?: string;
+  line?: number;
+}
+
+export interface IssueResult {
+  issueKey: string;
+  attempted: boolean;
+  success: boolean;
+  prUrl?: string;
+  error?: string;
 }
 
 export interface WorkflowState {
-  step: 'IDLE' | 'SCOUTING' | 'FIXING' | 'GATEKEEPING' | 'REPORTING' | 'COMPLETED';
-  issues: any[];
+  step: 'IDLE' | 'SCOUT' | 'FIXER' | 'GATEKEEPER' | 'REPORTER' | 'COMPLETED' | 'FAILED';
+  issues: Issue[];
   currentIndex: number;
-  results: {
-    issueKey: string;
-    attempted: boolean;
-    success: boolean;
-    prUrl?: string;
-    error?: string;
-  }[];
+  currentIssue?: Issue;
+  results: IssueResult[];
+  workDir: string;
+  testPassed?: boolean;
+  sonarPassed?: boolean;
+  prUrl?: string;
+  error?: string | null;
+  timestamp: string;
 }
 
 const defaultState: WorkflowState = {
   step: 'IDLE',
   issues: [],
   currentIndex: 0,
-  results: []
+  results: [],
+  workDir: path.resolve(process.cwd(), 'runs', 'work-repo'),
+  error: null,
+  timestamp: new Date().toISOString()
 };
 
 export function loadState(): WorkflowState {
@@ -58,9 +81,37 @@ export function loadState(): WorkflowState {
 
 export function saveState(state: WorkflowState): void {
   ensureRunsDir();
+  state.timestamp = new Date().toISOString();
   try {
     fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2), 'utf8');
   } catch (err) {
     logMessage(`Error: failed to save state file: ${err}`);
   }
+}
+
+export function writeCheckpoint(state: WorkflowState): void {
+  ensureRunsDir();
+  state.timestamp = new Date().toISOString();
+  const tempFile = `${CHECKPOINT_FILE}.${Date.now()}.tmp`;
+  try {
+    fs.writeFileSync(tempFile, JSON.stringify(state, null, 2), 'utf8');
+    fs.renameSync(tempFile, CHECKPOINT_FILE);
+  } catch (err) {
+    logMessage(`Error writing checkpoint: ${err}`);
+    try {
+      if (fs.existsSync(tempFile)) fs.unlinkSync(tempFile);
+    } catch {}
+  }
+}
+
+export function loadCheckpoint(): WorkflowState | null {
+  if (fs.existsSync(CHECKPOINT_FILE)) {
+    try {
+      const data = fs.readFileSync(CHECKPOINT_FILE, 'utf8');
+      return JSON.parse(data);
+    } catch (err) {
+      logMessage(`Warning: failed to load checkpoint: ${err}`);
+    }
+  }
+  return null;
 }
