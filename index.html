@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Night Crew — Tech debt, fixed overnight</title>
+  <meta name="description" content="Autonomous AI crew powered by Omega, Tirion, and SonarQube Cloud that fixes tech debt overnight and opens verified pull requests." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600;700;800&family=Funnel+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- Minimal Floating Top Nav -->
+  <header class="nav-wrap" id="topNav">
+    <div class="nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+            <path d="M17.6 6.1A8.2 8.2 0 1 0 21.9 19a6.6 6.6 0 1 1-4.3-12.9Z" fill="#f5f5f7" />
+            <circle cx="20.6" cy="8.2" r="2.3" fill="#ffb340" />
+          </svg>
+        </span>
+        <span class="brand-name">Night Crew</span>
+        <span class="live-dot-pill" id="livePill" title="Live SSE connection">
+          <span class="dot"></span>
+          <span id="livePillText">LIVE</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#night">The night</a>
+        <a href="#crew">The crew</a>
+        <a href="#fix">One fix</a>
+        <a href="#morning">Morning</a>
+        <a href="#stack">Live stack</a>
+        <a href="#explorer">Check it</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="pill-btn ghost" id="btnStage" type="button" title="Toggle recording Stage mode">Stage</button>
+        <button class="pill-btn ghost" id="btnSync" type="button" title="Re-sync GitHub PRs and SonarQube (R)">Sync</button>
+        <a class="pill-btn subtle" id="navDemoRepo" href="https://github.com/Omkar4140/WeMakeDev_demo" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ACT 1: HERO -->
+    <section class="hero section" id="hero">
+      <div class="container hero-inner">
+        <div class="hero-eyebrow">
+          <span class="amber-dot"></span>
+          <span>WeMakeDev Night Shift · Omega × Tirion × SonarQube</span>
+        </div>
+        <h1 class="hero-title">Tech debt,<br /><span class="text-amber">fixed overnight.</span></h1>
+        <p class="hero-sub">
+          An autonomous crew that finds open SonarQube issues, writes focused one-line fixes with Tirion,
+          and opens a pull request only after tests and SonarQube's quality gate pass.
+        </p>
+        <div class="hero-ctas">
+          <button class="pill-btn amber lg" id="btnWatchNight" type="button">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M3.5 2.5a.5.5 0 0 1 .76-.43l8.5 5.5a.5.5 0 0 1 0 .86l-8.5 5.5a.5.5 0 0 1-.76-.43v-11Z"/></svg>
+            <span>Watch the night</span>
+          </button>
+          <a class="pill-btn ghost lg" href="#explorer">Open live explorer</a>
+        </div>
+
+        <div class="hero-tools">
+          <span>Omega</span>
+          <span class="tool-sep">·</span>
+          <span>Tirion</span>
+          <span class="tool-sep">·</span>
+          <span>SonarQube Cloud</span>
+          <span class="tool-sep">·</span>
+          <span>Vitest</span>
+          <span class="tool-sep">·</span>
+          <span>GitHub PRs</span>
+          <span class="tool-sep">·</span>
+          <span>Discord Watcher</span>
+        </div>
+
+        <div class="hero-strip" id="heroStrip"></div>
+      </div>
+    </section>
+
+    <!-- ACT 2: OUR OVERNIGHT SHIFT (INTERACTIVE AMBER-DOT REPLAY) -->
+    <section class="section" id="night">
+      <div class="container" id="nightSection"></div>
+    </section>
+
+    <!-- ACT 3: MEET THE CREW -->
+    <section class="section" id="crew">
+      <div class="container" id="crewSection"></div>
+    </section>
+
+    <!-- ACT 4: ONE FIX & ONE CATCH SPOTLIGHT -->
+    <section class="section" id="fix">
+      <div class="container" id="fixSection"></div>
+    </section>
+
+    <!-- ACT 5: GOOD MORNING REPORT -->
+    <section class="section" id="morning">
+      <div class="container" id="morningSection"></div>
+    </section>
+
+    <!-- ACT 6: LIVE STACK (REAL INTEGRATIONS HUB) -->
+    <section class="section" id="stack">
+      <div class="container" id="stackSection"></div>
+    </section>
+
+    <!-- ACT 7: CHECK IT YOURSELF (TESTS + LEDGER + LOGS + FLOW) -->
+    <section class="section" id="explorer">
+      <div class="container" id="explorerSection"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="amber-dot"></span>
+        <strong>Night Crew</strong>
+        <span class="mute">— Agents on Omega · Fixes by Tirion · Checked by SonarQube</span>
+      </div>
+      <div class="footer-links">
+        <a id="footerDemoLink" href="https://github.com/Omkar4140/WeMakeDev_demo" target="_blank" rel="noopener">WeMakeDev_demo ↗</a>
+        <a id="footerTargetLink" href="https://github.com/Omkar4140/WeMakeDev_target" target="_blank" rel="noopener">WeMakeDev_target ↗</a>
+        <span class="faint" id="footerSyncText">Syncing…</span>
+      </div>
+    </div>
+    <div class="container footer-note">
+      Every run, diff, checkpoint, and test result on this page is read live from local logs, GitHub CLI, and SonarQube Cloud. Secrets stay strictly server-side in <code>.env</code>.
+    </div>
+  </footer>
+
+  <!-- Slide-Over Issue / PR Diff Drawer -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+  <aside class="drawer hidden" id="detailDrawer" aria-label="Audit details">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-eyebrow" id="drawerEyebrow">Audit Trail</div>
+        <h2 class="drawer-title mono" id="drawerTitle">—</h2>
+      </div>
+      <button class="pill-btn ghost icon" id="btnCloseDrawer" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- Toast -->
+  <div class="toasts" id="toasts"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
