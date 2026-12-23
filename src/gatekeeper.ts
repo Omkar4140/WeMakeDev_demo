@@ -1,5 +1,6 @@
 import * as child_process from 'child_process';
 import { logMessage, Issue } from './state.js';
+import { toolPath, npmCli } from './bins.js';
 
 export async function runGatekeeper(issue: Issue, workDir: string): Promise<{ success: boolean; prUrl?: string; error?: string }> {
   logMessage(`Gatekeeper agent started for issue ${issue.key} in ${workDir}`);
@@ -7,7 +8,7 @@ export async function runGatekeeper(issue: Issue, workDir: string): Promise<{ su
   // 1. Run npm test
   try {
     logMessage(`Running tests in ${workDir}...`);
-    child_process.execSync('npm test', { cwd: workDir, stdio: 'inherit' });
+    child_process.execFileSync(process.execPath, [npmCli(), 'test'], { cwd: workDir, stdio: 'inherit' });
   } catch (err: any) {
     const msg = `Gatekeeper check failed: npm test failed for ${issue.key}: ${err.message}`;
     logMessage(msg);
@@ -18,7 +19,7 @@ export async function runGatekeeper(issue: Issue, workDir: string): Promise<{ su
   let prUrl: string;
   let prNumber: string;
   try {
-    const branchRes = child_process.execSync('git branch --show-current', { cwd: workDir, encoding: 'utf8' }).trim();
+    const branchRes = child_process.execFileSync(toolPath('GIT_BIN'), ['branch', '--show-current'], { cwd: workDir, encoding: 'utf8' }).trim();
     logMessage(`Pushing branch ${branchRes} to remote...`);
     child_process.execSync(`git push -u origin ${branchRes}`, { cwd: workDir, stdio: 'inherit' });
 
@@ -85,7 +86,7 @@ export async function runGatekeeper(issue: Issue, workDir: string): Promise<{ su
       const msg = `Quality gate failed for PR #${prNumber}`;
       try {
         child_process.execFileSync(
-          'gh',
+          toolPath('GH_BIN'),
           ['pr', 'close', prNumber, '--comment', 'Quality gate failed'],
           { cwd: workDir, stdio: 'inherit' }
         );

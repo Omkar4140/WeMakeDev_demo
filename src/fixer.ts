@@ -2,6 +2,7 @@ import * as child_process from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import { logMessage, Issue } from './state.js';
+import { toolPath, npmCli } from './bins.js';
 
 export async function runFixer(issue: Issue, workDir: string): Promise<boolean> {
   logMessage(`Fixer agent started for issue ${issue.key} on file ${issue.file || 'unknown'}`);
@@ -17,13 +18,17 @@ export async function runFixer(issue: Issue, workDir: string): Promise<boolean> 
       return false;
     }
 
-    child_process.execFileSync('git', ['clone', '-c', 'core.autocrlf=false', repoUrl, workDir], { stdio: 'inherit' });
+    child_process.execFileSync(toolPath('GIT_BIN'), ['clone', '-c', 'core.autocrlf=false', repoUrl, workDir], { stdio: 'inherit' });
 
     const branchName = `nightcrew-${issue.key.toLowerCase()}`;
-    child_process.execFileSync('git', ['checkout', '-B', branchName], { cwd: workDir, stdio: 'inherit' });
+    child_process.execFileSync(toolPath('GIT_BIN'), ['checkout', '-B', branchName], { cwd: workDir, stdio: 'inherit' });
+    const baseCommit = child_process.execFileSync(toolPath('GIT_BIN'), ['rev-parse', 'HEAD'], {
+      cwd: workDir,
+      encoding: 'utf8'
+    }).trim();
 
     try {
-      child_process.execSync('npm install --no-audit --no-fund', {
+      child_process.execFileSync(process.execPath, [npmCli(), 'install', '--no-audit', '--no-fund'], {
         cwd: workDir,
         stdio: 'inherit',
         timeout: 5 * 60 * 1000
@@ -52,7 +57,7 @@ export async function runFixer(issue: Issue, workDir: string): Promise<boolean> 
     logMessage(`Executing tirion for issue ${issue.key}`);
     try {
       child_process.execFileSync(
-        'tirion',
+        toolPath('TIRION_BIN'),
         ['--prompt', prompt, '--cd', workDir, '--prompt-permission-mode', permissionMode, '--timeout', '900'],
         { stdio: 'inherit', timeout: timeoutMs }
       );
@@ -64,7 +69,9 @@ export async function runFixer(issue: Issue, workDir: string): Promise<boolean> 
       logMessage(`tirion exited with status ${err?.status ?? 'unknown'} for ${issue.key}; checking working tree for changes.`);
     }
 
-    const statusOutput = child_process.execFileSync('git', ['status', '--porcelain'], {
+    child_process.execFileSync(toolPath('GIT_BIN'), ['reset', '--mixed', baseCommit], { cwd: workDir, stdio: 'inherit' });
+
+    const statusOutput = child_process.execFileSync(toolPath('GIT_BIN'), ['status', '--porcelain'], {
       cwd: workDir,
       encoding: 'utf8'
     }).trim();
@@ -75,7 +82,7 @@ export async function runFixer(issue: Issue, workDir: string): Promise<boolean> 
     }
 
     if (typeof issue.line === 'number') {
-      const diffOutput = child_process.execFileSync('git', ['diff', '-U0'], {
+      const diffOutput = child_process.execFileSync(toolPath('GIT_BIN'), ['diff', '-U0'], {
         cwd: workDir,
         encoding: 'utf8'
       });
@@ -93,14 +100,14 @@ export async function runFixer(issue: Issue, workDir: string): Promise<boolean> 
       }
 
       if (!hitReportedLine) {
-        child_process.execFileSync('git', ['checkout', '.'], { cwd: workDir, stdio: 'inherit' });
+        child_process.execFileSync(toolPath('GIT_BIN'), ['checkout', '.'], { cwd: workDir, stdio: 'inherit' });
         logMessage('edit missed the reported line');
         return false;
       }
     }
 
-    child_process.execFileSync('git', ['add', '-A'], { cwd: workDir, stdio: 'inherit' });
-    child_process.execFileSync('git', ['commit', '-m', issue.message], { cwd: workDir, stdio: 'inherit' });
+    child_process.execFileSync(toolPath('GIT_BIN'), ['add', '-A'], { cwd: workDir, stdio: 'inherit' });
+    child_process.execFileSync(toolPath('GIT_BIN'), ['commit', '-m', issue.message], { cwd: workDir, stdio: 'inherit' });
 
     logMessage(`Fixer completed successfully for ${issue.key}`);
     return true;
