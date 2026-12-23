@@ -243,6 +243,46 @@ sequenceDiagram
 
 ---
 
+## Field Notes: Tirion & Omega Feedback
+
+<details>
+<summary><b>What worked, what broke, and what we'd improve</b> (click to expand)</summary>
+
+### Tirion
+
+**What worked**
+- Running headless via `tirion --prompt --cd <dir> --prompt-permission-mode fail-on-ask --timeout 900` made it easy to plug Tirion into an overnight pipeline like any other CLI tool.
+- Ran completely locally on Ollama (`qwen2.5:7b`) at `$0` API cost and produced clean, single-line verified PRs (`#2`–`#8`), all passing Vitest and SonarQube PR quality gates.
+- `read_slice` / `apply_patch` editing stayed surgical once guided by repo rules (`AGENTS.md`).
+
+**What broke / workarounds**
+- **Non-zero exits after valid edits:** Tirion exited with status `1` on 5 issues even when it had already written a valid patch. Checking the working tree (`git status` after `git reset --mixed`) instead of aborting blindly recovered 2 valid PRs (`#5` and `#7`).
+- **Tool-argument errors with smaller local models:** `qwen2.5:7b` frequently passed unsupported args (such as `search` to `read_slice` or `sha256` to `apply_patch`), requiring explicit tool schemas in both `AGENTS.md` and every prompt.
+- **Shell retry loops on Windows:** When Tirion ran `npm test` inside a temp clone, `esbuild` hit `EPERM` errors and the model suggested an elevated admin terminal. We disabled shell/test calls inside Fixer and moved verification to Gatekeeper.
+- **Slow CPU offload & timeouts:** Tirion's default context window forced partial CPU offload on Ollama `qwen2.5:7b`, causing 2 issues to hit the 15-minute `--timeout 900` cap.
+- **Workspace-relink warnings:** Re-cloning into the same temp path printed workspace-replacement warnings on every run.
+
+**What's missing**
+- Structured JSON result output / clearer exit codes for `--prompt` (no-change vs edited vs timeout vs tool error).
+- A `--no-shell` / edit-only flag for headless pipelines where verification runs externally.
+- Easy per-run Ollama `num_ctx` / profile configuration from the CLI to avoid accidental CPU fallback.
+
+### Omega (`@future-agi/omega-core`)
+
+**What worked**
+- `defineWorkflow`, `AgentWorkflowRunner`, `OmegaRuntime`, and `ToolRegistry` gave us a clean, typed workflow graph (`input → fix_issue → verify_fix → output`) that unit-tests cleanly with mocked Fixer/Gatekeeper steps.
+- `workflow.checkpointed` events fired reliably after each superstep, enabling atomic checkpoint saves and `runner.resume(...)` after `Ctrl+C` — proven across our CLI pull-the-plug test and `8h 45m` combined overnight runs (`1h 58m` + `6h 47m`) with zero orchestrator crashes and zero duplicate PRs.
+
+**What broke / what's missing**
+- **No durable tool journal by default:** Omega emits `OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT` (*"tool calls re-run on resume"*). Because checkpoints happen after each superstep, killing the process mid-`fix_issue` re-runs the tool call from scratch rather than resuming inside the step.
+- **Persistence boilerplate:** We wrote our own atomic temp-file + rename saver/loader for `runs/omega-checkpoint.json`, plus a separate outer-loop `runs/checkpoint.json` for `processedKeys` across scheduled cycles.
+- **Built-in scheduling, retries & observability:** We added our own nightly loop, retry handling for transient SonarQube `404`/`NONE`/fetch errors, a morning report generator, a Discord watcher, and a dashboard.
+- **Docs & ergonomics:** More cookbook examples for wrapping external non-LLM CLI coding agents (like `tirion --prompt`) as durable `toolStep`s, plus a built-in graceful `SIGINT` flush helper, would make long unattended runs even smoother.
+
+</details>
+
+---
+
 ## Tools Used
 
 - **Tirion** (Sonar) — primary coding agent used to build the project and invoked autonomously by Fixer to patch SonarQube issues.
