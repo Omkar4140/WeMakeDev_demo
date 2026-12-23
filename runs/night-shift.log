@@ -1,0 +1,245 @@
+[2026-12-22T18:30:00.033Z] Starting nightly scheduled run for 7 hours.
+[2026-12-22T18:30:00.034Z] Nightly cycle 1 started (elapsed: 0.0 minutes)
+[2026-12-22T18:30:00.034Z] Omega night shift orchestrator started (nightly: true)
+[2026-12-22T18:30:00.035Z] Executing step: scout
+[2026-12-22T18:30:00.035Z] Scout agent started: calling SonarQube Cloud API...
+[2026-12-22T18:30:00.370Z] Scout found 12 open issues and selected 12 (8 from preferred rules).
+[2026-12-22T18:30:00.371Z] Processing issue [1/1]: AaKZOHGA3hb66CFtOIia - Exporting mutable 'var' binding, use 'const' instead.
+[2026-12-22T18:30:00.372Z] Starting new Omega workflow run for issue AaKZOHGA3hb66CFtOIia
+[2026-12-22T18:30:00.387Z] Fixer agent started for issue AaKZOHGA3hb66CFtOIia on file src/config.js
+[2026-12-22T18:30:04.544Z] Executing tirion for issue AaKZOHGA3hb66CFtOIia
+[2026-12-22T18:33:03.370Z] Fixer completed successfully for AaKZOHGA3hb66CFtOIia
+[2026-12-22T18:33:03.373Z] Gatekeeper agent started for issue AaKZOHGA3hb66CFtOIia in C:\Users\Admin\AppData\Local\Temp\nightcrew-work
+[2026-12-22T18:33:03.373Z] Running tests in C:\Users\Admin\AppData\Local\Temp\nightcrew-work...
+[2026-12-22T18:33:04.915Z] Pushing branch nightcrew-aakzohga3hb66cftoiia to remote...
+[2026-12-22T18:33:07.201Z] Opening pull request with gh CLI...
+[2026-12-22T18:33:10.015Z] Pull request successfully created for AaKZOHGA3hb66CFtOIia: https://github.com/Omkar4140/WeMakeDev_target/pull/3
+
+[2026-12-22T18:33:10.528Z] SonarQube quality gate poll #1 for PR #3: HTTP 404 
+[2026-12-22T18:33:40.740Z] SonarQube quality gate poll #2 for PR #3: status=OK
+[2026-12-22T18:33:40.744Z] Executing step: reporter
+[2026-12-22T18:33:40.744Z] Reporter agent started: generating reports/morning-report.md
+[2026-12-22T18:33:40.745Z] Morning report written to D:\omkar\Personal_Projects\WeMakeDev_demo\reports\morning-report.md
+[2026-12-22T18:33:40.745Z] Omega night shift completed all steps successfully.
+[2026-12-22T19:03:40.747Z] Nightly cycle 2 started (elapsed: 33.7 minutes)
+[2026-12-22T19:03:40.747Z] Omega night shift orchestrator started (nightly: true)
+[2026-12-22T19:03:40.748Z] Executing step: scout
+[2026-12-22T19:03:40.749Z] Scout agent started: calling SonarQube Cloud API...
+[2026-12-22T19:03:41.079Z] Scout found 12 open issues and selected 12 (8 from preferred rules).
+[2026-12-22T19:03:41.080Z] Processing issue [1/1]: AaKZOHGA3hb66CFtOIib - Exporting mutable 'var' binding, use 'const' instead.
+[2026-12-22T19:03:41.081Z] Starting new Omega workflow run for issue AaKZOHGA3hb66CFtOIib
+[2026-12-22T19:03:41.084Z] Fixer agent started for issue AaKZOHGA3hb66CFtOIib on file src/config.js
+[2026-12-22T19:03:43.817Z] Executing tirion for issue AaKZOHGA3hb66CFtOIib
+[2026-12-22T19:18:43.823Z] tirion exited with status unknown for AaKZOHGA3hb66CFtOIib; checking working tree for changes.
+[2026-12-22T19:18:43.874Z] no change produced
+[2026-12-22T19:18:43.886Z] Executing step: reporter
+[2026-12-22T19:18:43.887Z] Reporter agent started: generating reports/morning-report.md
+[2026-12-22T19:18:43.888Z] Morning report written to D:\omkar\Personal_Projects\WeMakeDev_demo\reports\morning-report.md
+[2026-12-22T19:18:43.889Z] Omega night shift completed all steps successfully.
+[2026-12-22T19:48:43.891Z] Nightly cycle 3 started (elapsed: 78.7 minutes)
+[2026-12-22T19:48:43.892Z] Omega night shift orchestrator started (nightly: true)
+[2026-12-22T19:48:43.893Z] Executing step: scout
+[2026-12-22T19:48:43.893Z] Scout agent started: calling SonarQube Cloud API...
+[2026-12-22T19:48:44.535Z] Scout found 12 open issues and selected 12 (8 from preferred rules).
+[2026-12-22T19:48:44.537Z] Processing issue [1/1]: AaKZOHGA3hb66CFtOIic - Exporting mutable 'var' binding, use 'const' instead.
+[2026-12-22T19:48:44.539Z] Starting new Omega workflow run for issue AaKZOHGA3hb66CFtOIic
+[2026-12-22T19:48:44.543Z] Fixer agent started for issue AaKZOHGA3hb66CFtOIic on file src/config.js
+[2026-12-22T19:48:47.610Z] Executing tirion for issue AaKZOHGA3hb66CFtOIic
+[2026-12-22T19:53:36.532Z] tirion exited with status 1 for AaKZOHGA3hb66CFtOIic; checking working tree for changes.
+[2026-12-22T19:53:36.700Z] Fixer completed successfully for AaKZOHGA3hb66CFtOIic
+[2026-12-22T19:53:36.701Z] Gatekeeper agent started for issue AaKZOHGA3hb66CFtOIic in C:\Users\Admin\AppData\Local\Temp\nightcrew-work
+[2026-12-22T19:53:36.701Z] Running tests in C:\Users\Admin\AppData\Local\Temp\nightcrew-work...
+[2026-12-22T19:53:38.005Z] Gatekeeper check failed: npm test failed for AaKZOHGA3hb66CFtOIic: Command failed: npm test
+[2026-12-22T19:53:38.009Z] Executing step: reporter
+[2026-12-22T19:53:38.009Z] Reporter agent started: generating reports/morning-report.md
+[2026-12-22T19:53:38.010Z] Morning report written to D:\omkar\Personal_Projects\WeMakeDev_demo\reports\morning-report.md
+[2026-12-22T19:53:38.010Z] Omega night shift completed all steps successfully.
+[2026-12-22T20:23:38.011Z] Nightly cycle 4 started (elapsed: 113.6 minutes)
+[2026-12-22T20:23:38.012Z] Omega night shift orchestrator started (nightly: true)
+[2026-12-22T20:23:38.013Z] Executing step: scout
+[2026-12-22T20:23:38.013Z] Scout agent started: calling SonarQube Cloud API...
+[2026-12-22T20:23:38.379Z] Scout found 12 open issues and selected 12 (8 from preferred rules).
+[2026-12-22T20:23:38.381Z] Processing issue [1/1]: AaKZOHGA3hb66CFtOIid - Exporting mutable 'var' binding, use 'const' instead.
+[2026-12-22T20:23:38.382Z] Starting new Omega workflow run for issue AaKZOHGA3hb66CFtOIid
+[2026-12-22T20:23:38.385Z] Fixer agent started for issue AaKZOHGA3hb66CFtOIid on file src/config.js
+[2026-12-22T20:23:40.894Z] Executing tirion for issue AaKZOHGA3hb66CFtOIid
+[2026-12-22T20:26:53.596Z] Fixer completed successfully for AaKZOHGA3hb66CFtOIid
+[2026-12-22T20:26:53.598Z] Gatekeeper agent started for issue AaKZOHGA3hb66CFtOIid in C:\Users\Admin\AppData\Local\Temp\nightcrew-work
+[2026-12-22T20:26:53.598Z] Running tests in C:\Users\Admin\AppData\Local\Temp\nightcrew-work...
+[2026-12-22T20:26:55.451Z] Pushing branch nightcrew-aakzohga3hb66cftoiid to remote...
+[2026-12-22T20:26:57.748Z] Opening pull request with gh CLI...
+[2026-12-22T20:27:00.616Z] Pull request successfully created for AaKZOHGA3hb66CFtOIid: https://github.com/Omkar4140/WeMakeDev_target/pull/4
+
+[2026-12-22T20:27:00.769Z] SonarQube quality gate poll #1 for PR #4: HTTP 404 
+[2026-12-22T20:27:30.992Z] SonarQube quality gate poll #2 for PR #4: status=NONE
+[2026-12-22T20:28:01.209Z] SonarQube quality gate poll #3 for PR #4: status=OK
+[2026-12-22T20:28:01.212Z] Executing step: reporter
+[2026-12-22T20:28:01.212Z] Reporter agent started: generating reports/morning-report.md
+[2026-12-22T20:28:01.213Z] Morning report written to D:\omkar\Personal_Projects\WeMakeDev_demo\reports\morning-report.md
+[2026-12-22T20:28:01.214Z] Omega night shift completed all steps successfully.
+[2026-12-23T06:21:28.729Z] Starting nightly scheduled run for 7 hours.
+[2026-12-23T06:21:28.730Z] Nightly cycle 1 started (elapsed: 0.0 minutes)
+[2026-12-23T06:21:28.730Z] Omega night shift orchestrator started (nightly: true)
+[2026-12-23T06:21:28.731Z] Executing step: scout
+[2026-12-23T06:21:28.732Z] Scout agent started: calling SonarQube Cloud API...
+[2026-12-23T06:21:29.165Z] Scout found 12 open issues and selected 12 (8 from preferred rules).
+[2026-12-23T06:21:29.182Z] Processing issue [1/1]: AaKZOHGA3hb66CFtOIie - Exporting mutable 'var' binding, use 'const' instead.
+[2026-12-23T06:21:29.183Z] Starting new Omega workflow run for issue AaKZOHGA3hb66CFtOIie
+[2026-12-23T06:21:29.199Z] Fixer agent started for issue AaKZOHGA3hb66CFtOIie on file src/config.js
+[2026-12-23T06:21:34.001Z] Executing tirion for issue AaKZOHGA3hb66CFtOIie
+[2026-12-23T06:25:42.256Z] no change produced
+[2026-12-23T06:25:42.293Z] Executing step: reporter
+[2026-12-23T06:25:42.294Z] Reporter agent started: generating reports/morning-report.md
+[2026-12-23T06:25:42.294Z] Morning report written to D:\omkar\Personal_Projects\WeMakeDev_demo\reports\morning-report.md
+[2026-12-23T06:25:42.295Z] Omega night shift completed all steps successfully.
+[2026-12-23T07:10:42.296Z] Nightly cycle 2 started (elapsed: 49.2 minutes)
+[2026-12-23T07:10:42.296Z] Omega night shift orchestrator started (nightly: true)
+[2026-12-23T07:10:42.298Z] Executing step: scout
+[2026-12-23T07:10:42.298Z] Scout agent started: calling SonarQube Cloud API...
+[2026-12-23T07:10:42.773Z] Scout found 12 open issues and selected 12 (8 from preferred rules).
+[2026-12-23T07:10:42.802Z] Processing issue [1/1]: AaKZOHGA3hb66CFtOIif - Exporting mutable 'var' binding, use 'const' instead.
+[2026-12-23T07:10:42.804Z] Starting new Omega workflow run for issue AaKZOHGA3hb66CFtOIif
+[2026-12-23T07:10:42.808Z] Fixer agent started for issue AaKZOHGA3hb66CFtOIif on file src/config.js
+[2026-12-23T07:10:45.354Z] Executing tirion for issue AaKZOHGA3hb66CFtOIif
+[2026-12-23T07:15:48.955Z] tirion exited with status 1 for AaKZOHGA3hb66CFtOIif; checking working tree for changes.
+[2026-12-23T07:15:49.215Z] Fixer completed successfully for AaKZOHGA3hb66CFtOIif
+[2026-12-23T07:15:49.221Z] Gatekeeper agent started for issue AaKZOHGA3hb66CFtOIif in C:\Users\Admin\AppData\Local\Temp\nightcrew-work
+[2026-12-23T07:15:49.221Z] Running tests in C:\Users\Admin\AppData\Local\Temp\nightcrew-work...
+[2026-12-23T07:15:50.800Z] Pushing branch nightcrew-aakzohga3hb66cftoiif to remote...
+[2026-12-23T07:15:53.453Z] Opening pull request with gh CLI...
+[2026-12-23T07:15:55.901Z] Pull request successfully created for AaKZOHGA3hb66CFtOIif: https://github.com/Omkar4140/WeMakeDev_target/pull/5
+
+[2026-12-23T07:15:55.907Z] SonarQube quality gate poll #1 for PR #5 error: fetch failed
+[2026-12-23T07:16:26.141Z] SonarQube quality gate poll #2 for PR #5: status=NONE
+[2026-12-23T07:16:56.351Z] SonarQube quality gate poll #3 for PR #5: status=OK
+[2026-12-23T07:16:56.356Z] Executing step: reporter
+[2026-12-23T07:16:56.356Z] Reporter agent started: generating reports/morning-report.md
+[2026-12-23T07:16:56.357Z] Morning report written to D:\omkar\Personal_Projects\WeMakeDev_demo\reports\morning-report.md
+[2026-12-23T07:16:56.358Z] Omega night shift completed all steps successfully.
+[2026-12-23T08:01:56.358Z] Nightly cycle 3 started (elapsed: 100.5 minutes)
+[2026-12-23T08:01:56.359Z] Omega night shift orchestrator started (nightly: true)
+[2026-12-23T08:01:56.360Z] Executing step: scout
+[2026-12-23T08:01:56.360Z] Scout agent started: calling SonarQube Cloud API...
+[2026-12-23T08:01:57.017Z] Scout found 12 open issues and selected 12 (8 from preferred rules).
+[2026-12-23T08:01:57.018Z] Processing issue [1/1]: AaKZOHGA3hb66CFtOIig - Exporting mutable 'var' binding, use 'const' instead.
+[2026-12-23T08:01:57.019Z] Starting new Omega workflow run for issue AaKZOHGA3hb66CFtOIig
+[2026-12-23T08:01:57.024Z] Fixer agent started for issue AaKZOHGA3hb66CFtOIig on file src/config.js
+[2026-12-23T08:02:00.505Z] Executing tirion for issue AaKZOHGA3hb66CFtOIig
+[2026-12-23T08:05:00.410Z] Fixer completed successfully for AaKZOHGA3hb66CFtOIig
+[2026-12-23T08:05:00.412Z] Gatekeeper agent started for issue AaKZOHGA3hb66CFtOIig in C:\Users\Admin\AppData\Local\Temp\nightcrew-work
+[2026-12-23T08:05:00.412Z] Running tests in C:\Users\Admin\AppData\Local\Temp\nightcrew-work...
+[2026-12-23T08:05:01.973Z] Pushing branch nightcrew-aakzohga3hb66cftoiig to remote...
+[2026-12-23T08:05:04.009Z] Opening pull request with gh CLI...
+[2026-12-23T08:05:06.427Z] Pull request successfully created for AaKZOHGA3hb66CFtOIig: https://github.com/Omkar4140/WeMakeDev_target/pull/6
+
+[2026-12-23T08:05:06.579Z] SonarQube quality gate poll #1 for PR #6: HTTP 404 
+[2026-12-23T08:05:37.174Z] SonarQube quality gate poll #2 for PR #6: status=OK
+[2026-12-23T08:05:37.180Z] Executing step: reporter
+[2026-12-23T08:05:37.180Z] Reporter agent started: generating reports/morning-report.md
+[2026-12-23T08:05:37.181Z] Morning report written to D:\omkar\Personal_Projects\WeMakeDev_demo\reports\morning-report.md
+[2026-12-23T08:05:37.181Z] Omega night shift completed all steps successfully.
+[2026-12-23T08:50:37.182Z] Nightly cycle 4 started (elapsed: 149.1 minutes)
+[2026-12-23T08:50:37.183Z] Omega night shift orchestrator started (nightly: true)
+[2026-12-23T08:50:37.184Z] Executing step: scout
+[2026-12-23T08:50:37.184Z] Scout agent started: calling SonarQube Cloud API...
+[2026-12-23T08:50:37.910Z] Scout found 12 open issues and selected 12 (8 from preferred rules).
+[2026-12-23T08:50:37.911Z] Processing issue [1/1]: AaKZOHGA3hb66CFtOIih - Exporting mutable 'var' binding, use 'const' instead.
+[2026-12-23T08:50:37.912Z] Starting new Omega workflow run for issue AaKZOHGA3hb66CFtOIih
+[2026-12-23T08:50:37.915Z] Fixer agent started for issue AaKZOHGA3hb66CFtOIih on file src/config.js
+[2026-12-23T08:50:42.514Z] Executing tirion for issue AaKZOHGA3hb66CFtOIih
+[2026-12-23T08:55:03.511Z] tirion exited with status 1 for AaKZOHGA3hb66CFtOIih; checking working tree for changes.
+[2026-12-23T08:55:03.673Z] Fixer completed successfully for AaKZOHGA3hb66CFtOIih
+[2026-12-23T08:55:03.675Z] Gatekeeper agent started for issue AaKZOHGA3hb66CFtOIih in C:\Users\Admin\AppData\Local\Temp\nightcrew-work
+[2026-12-23T08:55:03.675Z] Running tests in C:\Users\Admin\AppData\Local\Temp\nightcrew-work...
+[2026-12-23T08:55:05.000Z] Pushing branch nightcrew-aakzohga3hb66cftoiih to remote...
+[2026-12-23T08:55:07.110Z] Opening pull request with gh CLI...
+[2026-12-23T08:55:09.583Z] Pull request successfully created for AaKZOHGA3hb66CFtOIih: https://github.com/Omkar4140/WeMakeDev_target/pull/7
+
+[2026-12-23T08:55:09.801Z] SonarQube quality gate poll #1 for PR #7: HTTP 404 
+[2026-12-23T08:55:40.038Z] SonarQube quality gate poll #2 for PR #7: status=OK
+[2026-12-23T08:55:40.042Z] Executing step: reporter
+[2026-12-23T08:55:40.042Z] Reporter agent started: generating reports/morning-report.md
+[2026-12-23T08:55:40.043Z] Morning report written to D:\omkar\Personal_Projects\WeMakeDev_demo\reports\morning-report.md
+[2026-12-23T08:55:40.043Z] Omega night shift completed all steps successfully.
+[2026-12-23T09:40:40.045Z] Nightly cycle 5 started (elapsed: 199.2 minutes)
+[2026-12-23T09:40:40.045Z] Omega night shift orchestrator started (nightly: true)
+[2026-12-23T09:40:40.046Z] Executing step: scout
+[2026-12-23T09:40:40.047Z] Scout agent started: calling SonarQube Cloud API...
+[2026-12-23T09:40:40.389Z] Scout found 12 open issues and selected 12 (8 from preferred rules).
+[2026-12-23T09:40:40.391Z] Processing issue [1/1]: AaKZOHGA3hb66CFtOIii - Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+[2026-12-23T09:40:40.392Z] Starting new Omega workflow run for issue AaKZOHGA3hb66CFtOIii
+[2026-12-23T09:40:40.397Z] Fixer agent started for issue AaKZOHGA3hb66CFtOIii on file src/config.js
+[2026-12-23T09:40:42.739Z] Executing tirion for issue AaKZOHGA3hb66CFtOIii
+[2026-12-23T09:44:18.416Z] tirion exited with status 1 for AaKZOHGA3hb66CFtOIii; checking working tree for changes.
+[2026-12-23T09:44:18.445Z] no change produced
+[2026-12-23T09:44:18.450Z] Executing step: reporter
+[2026-12-23T09:44:18.450Z] Reporter agent started: generating reports/morning-report.md
+[2026-12-23T09:44:18.451Z] Morning report written to D:\omkar\Personal_Projects\WeMakeDev_demo\reports\morning-report.md
+[2026-12-23T09:44:18.452Z] Omega night shift completed all steps successfully.
+[2026-12-23T10:29:18.456Z] Nightly cycle 6 started (elapsed: 247.8 minutes)
+[2026-12-23T10:29:18.459Z] Omega night shift orchestrator started (nightly: true)
+[2026-12-23T10:29:18.460Z] Executing step: scout
+[2026-12-23T10:29:18.461Z] Scout agent started: calling SonarQube Cloud API...
+[2026-12-23T10:29:18.783Z] Scout found 12 open issues and selected 12 (8 from preferred rules).
+[2026-12-23T10:29:18.784Z] Processing issue [1/1]: AaKZOHF13hb66CFtOIiX - Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+[2026-12-23T10:29:18.786Z] Starting new Omega workflow run for issue AaKZOHF13hb66CFtOIiX
+[2026-12-23T10:29:18.800Z] Fixer agent started for issue AaKZOHF13hb66CFtOIiX on file src/products.js
+[2026-12-23T10:29:21.462Z] Executing tirion for issue AaKZOHF13hb66CFtOIiX
+[2026-12-23T10:34:29.675Z] tirion exited with status 1 for AaKZOHF13hb66CFtOIiX; checking working tree for changes.
+[2026-12-23T10:34:29.852Z] Fixer completed successfully for AaKZOHF13hb66CFtOIiX
+[2026-12-23T10:34:29.861Z] Gatekeeper agent started for issue AaKZOHF13hb66CFtOIiX in C:\Users\Admin\AppData\Local\Temp\nightcrew-work
+[2026-12-23T10:34:29.861Z] Running tests in C:\Users\Admin\AppData\Local\Temp\nightcrew-work...
+[2026-12-23T10:34:31.214Z] Gatekeeper check failed: npm test failed for AaKZOHF13hb66CFtOIiX: Command failed: npm test
+[2026-12-23T10:34:31.219Z] Executing step: reporter
+[2026-12-23T10:34:31.220Z] Reporter agent started: generating reports/morning-report.md
+[2026-12-23T10:34:31.220Z] Morning report written to D:\omkar\Personal_Projects\WeMakeDev_demo\reports\morning-report.md
+[2026-12-23T10:34:31.221Z] Omega night shift completed all steps successfully.
+[2026-12-23T11:19:31.225Z] Nightly cycle 7 started (elapsed: 298.0 minutes)
+[2026-12-23T11:19:31.226Z] Omega night shift orchestrator started (nightly: true)
+[2026-12-23T11:19:31.227Z] Executing step: scout
+[2026-12-23T11:19:31.227Z] Scout agent started: calling SonarQube Cloud API...
+[2026-12-23T11:19:31.691Z] Scout found 12 open issues and selected 12 (8 from preferred rules).
+[2026-12-23T11:19:31.692Z] Processing issue [1/1]: AaKZOHF63hb66CFtOIiY - Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+[2026-12-23T11:19:31.693Z] Starting new Omega workflow run for issue AaKZOHF63hb66CFtOIiY
+[2026-12-23T11:19:31.704Z] Fixer agent started for issue AaKZOHF63hb66CFtOIiY on file src/storage.js
+[2026-12-23T11:19:34.617Z] Executing tirion for issue AaKZOHF63hb66CFtOIiY
+[2026-12-23T11:34:34.624Z] tirion exited with status unknown for AaKZOHF63hb66CFtOIiY; checking working tree for changes.
+[2026-12-23T11:34:34.862Z] Fixer completed successfully for AaKZOHF63hb66CFtOIiY
+[2026-12-23T11:34:34.866Z] Gatekeeper agent started for issue AaKZOHF63hb66CFtOIiY in C:\Users\Admin\AppData\Local\Temp\nightcrew-work
+[2026-12-23T11:34:34.868Z] Running tests in C:\Users\Admin\AppData\Local\Temp\nightcrew-work...
+[2026-12-23T11:34:36.363Z] Gatekeeper check failed: npm test failed for AaKZOHF63hb66CFtOIiY: Command failed: npm test
+[2026-12-23T11:34:36.370Z] Executing step: reporter
+[2026-12-23T11:34:36.370Z] Reporter agent started: generating reports/morning-report.md
+[2026-12-23T11:34:36.371Z] Morning report written to D:\omkar\Personal_Projects\WeMakeDev_demo\reports\morning-report.md
+[2026-12-23T11:34:36.372Z] Omega night shift completed all steps successfully.
+[2026-12-23T12:19:36.382Z] Nightly cycle 8 started (elapsed: 358.1 minutes)
+[2026-12-23T12:19:36.383Z] Omega night shift orchestrator started (nightly: true)
+[2026-12-23T12:19:36.384Z] Executing step: scout
+[2026-12-23T12:19:36.384Z] Scout agent started: calling SonarQube Cloud API...
+[2026-12-23T12:19:36.756Z] Scout found 12 open issues and selected 12 (8 from preferred rules).
+[2026-12-23T12:19:36.758Z] Processing issue [1/1]: AaKZOHFo3hb66CFtOIiW - Provide a compare function that depends on "String.localeCompare", to reliably sort elements alphabetically.
+[2026-12-23T12:19:36.759Z] Starting new Omega workflow run for issue AaKZOHFo3hb66CFtOIiW
+[2026-12-23T12:19:36.762Z] Fixer agent started for issue AaKZOHFo3hb66CFtOIiW on file src/formatters.js
+[2026-12-23T12:19:39.523Z] Executing tirion for issue AaKZOHFo3hb66CFtOIiW
+[2026-12-23T12:22:59.742Z] Fixer completed successfully for AaKZOHFo3hb66CFtOIiW
+[2026-12-23T12:22:59.744Z] Gatekeeper agent started for issue AaKZOHFo3hb66CFtOIiW in C:\Users\Admin\AppData\Local\Temp\nightcrew-work
+[2026-12-23T12:22:59.744Z] Running tests in C:\Users\Admin\AppData\Local\Temp\nightcrew-work...
+[2026-12-23T12:23:01.150Z] Pushing branch nightcrew-aakzohfo3hb66cftoiiw to remote...
+[2026-12-23T12:23:03.248Z] Opening pull request with gh CLI...
+[2026-12-23T12:23:05.661Z] Pull request successfully created for AaKZOHFo3hb66CFtOIiW: https://github.com/Omkar4140/WeMakeDev_target/pull/8
+
+[2026-12-23T12:23:05.838Z] SonarQube quality gate poll #1 for PR #8: HTTP 404 
+[2026-12-23T12:23:36.080Z] SonarQube quality gate poll #2 for PR #8: status=OK
+[2026-12-23T12:23:36.084Z] Executing step: reporter
+[2026-12-23T12:23:36.084Z] Reporter agent started: generating reports/morning-report.md
+[2026-12-23T12:23:36.087Z] Morning report written to D:\omkar\Personal_Projects\WeMakeDev_demo\reports\morning-report.md
+[2026-12-23T12:23:36.088Z] Omega night shift completed all steps successfully.
+[2026-12-23T13:08:36.097Z] Nightly cycle 9 started (elapsed: 407.1 minutes)
+[2026-12-23T13:08:36.099Z] Omega night shift orchestrator started (nightly: true)
+[2026-12-23T13:08:36.101Z] Executing step: scout
+[2026-12-23T13:08:36.102Z] Scout agent started: calling SonarQube Cloud API...
+[2026-12-23T13:08:37.250Z] Scout found 12 open issues and selected 12 (8 from preferred rules).
+[2026-12-23T13:08:37.252Z] Executing step: reporter
+[2026-12-23T13:08:37.252Z] Reporter agent started: generating reports/morning-report.md
+[2026-12-23T13:08:37.253Z] Morning report written to D:\omkar\Personal_Projects\WeMakeDev_demo\reports\morning-report.md
+[2026-12-23T13:08:37.254Z] Omega night shift completed all steps successfully.
