@@ -2,7 +2,7 @@
 
 TypeScript orchestration that pulls open low-severity SonarQube issues, runs Tirion on a fresh clone of a target repository, verifies each fix with tests and the pull-request SonarQube quality gate, and writes a markdown morning report. Per-issue execution runs inside an `@future-agi/omega-core` workflow with atomic JSON checkpointing.
 
-The orchestration code in this repository was drafted with Antigravity. At runtime, Tirion (`tirion`) performs the actual code remediation on the target repository.
+Note: the first overnight run stopped after about 2 hours (we believe a power cut). The 6-hour evidence comes from a second run.
 
 ## Setup
 
@@ -46,7 +46,7 @@ The orchestration code in this repository was drafted with Antigravity. At runti
 ## Workflow Steps
 
 1. **Scout** (`src/scout.ts`): Calls `${SONAR_HOST_URL}/api/issues/search?componentKeys=<SONAR_PROJECT_KEY>&severities=LOW&statuses=OPEN` with `Authorization: Bearer <SONAR_TOKEN>`, keeps single-file `LOW`-severity issues, and caps the list at `MAX_ISSUES_TOTAL` (default `20`).
-2. **Fixer** (`src/fixer.ts`): Deletes `workDir` (`state.workDir`, defaulting to `path.join(os.tmpdir(), 'nightcrew-work')`) if it exists, clones `TARGET_REPO_URL` into `workDir`, checks out branch `nightcrew-<lowercase issue key>`, and runs `tirion` with `['--prompt', prompt, '--cd', workDir, '--prompt-permission-mode', 'auto-approve-ask', '--timeout', '900']`. Checks `git diff --quiet`; if unchanged it logs `no change produced` and returns `false`, otherwise it runs `git add -A` and `git commit -m <issue.message>` and returns `true`.
+2. **Fixer** (`src/fixer.ts`): Deletes `workDir` (`state.workDir`, defaulting to `path.join(os.tmpdir(), 'nightcrew-work')`) if it exists, clones `TARGET_REPO_URL` into `workDir`, checks out branch `nightcrew-<lowercase issue key>`, and runs `tirion` with `['--prompt', prompt, '--cd', workDir, '--prompt-permission-mode', 'fail-on-ask', '--timeout', '900']`. Checks `git diff --quiet`; if unchanged it logs `no change produced` and returns `false`, otherwise it runs `git add -A` and `git commit -m <issue.message>` and returns `true`.
 3. **Gatekeeper** (`src/gatekeeper.ts`): Runs `npm test` in `workDir`. If tests pass, pushes the branch to `origin`, creates a pull request with `gh pr create`, extracts the PR number after `/pull/`, and polls `/api/qualitygates/project_status` with `projectKey` and `pullRequest` every 30 seconds for up to 15 minutes using the Bearer token. Returns `{ success: true, prUrl }` on `OK`. On `ERROR`, runs `gh pr close <number> --comment "Quality gate failed"` and returns `{ success: false, error }`. If 15 minutes pass without `OK` or `ERROR`, leaves the PR open and returns `{ success: false, error: 'gate timed out' }`.
 4. **Reporter** (`src/reporter.ts`): Writes `reports/morning-report.md` summarizing every entry in `state.results` and listing failures that need human review.
 
