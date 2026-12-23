@@ -1,30 +1,165 @@
-# Omega Night Shift Agent System
+<div align="center">
 
-TypeScript orchestration that pulls open low-severity SonarQube issues, runs Tirion on a fresh clone of a target repository, verifies each fix with tests and the pull-request SonarQube quality gate, and writes a markdown morning report. Per-issue execution runs inside an `@future-agi/omega-core` workflow with atomic JSON checkpointing.
+# Tech Debt Night Crew
 
-Note: the first overnight run stopped after about 2 hours (we believe a power cut). The 6-hour evidence comes from a second run (`6h 47m` unattended; `8h 45m` combined across both runs).
+**Autonomous AI agents that fix SonarQube tech debt overnight while you sleep — built with Tirion, orchestrated by Omega, and verified by Vitest & SonarQube Cloud.**
 
-## Evidence & Live Links
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=Omkar4140_WeMakeDev_demo&metric=alert_status)](https://sonarcloud.io/project/overview?id=Omkar4140_WeMakeDev_demo)
+[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=Omkar4140_WeMakeDev_demo&metric=bugs)](https://sonarcloud.io/project/overview?id=Omkar4140_WeMakeDev_demo)
+[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=Omkar4140_WeMakeDev_demo&metric=vulnerabilities)](https://sonarcloud.io/project/overview?id=Omkar4140_WeMakeDev_demo)
+[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=Omkar4140_WeMakeDev_demo&metric=code_smells)](https://sonarcloud.io/project/overview?id=Omkar4140_WeMakeDev_demo)
+[![Duplicated Lines (%)](https://sonarcloud.io/api/project_badges/measure?project=Omkar4140_WeMakeDev_demo&metric=duplicated_lines_density)](https://sonarcloud.io/project/overview?id=Omkar4140_WeMakeDev_demo)
 
-- **Live interactive dashboard (GitHub Pages snapshot):** https://omkar4140.github.io/WeMakeDev_demo/ (note: "Run Tests" shows recorded verification results on the static GitHub Pages snapshot; live test execution runs via the local dashboard server)
-- **Overnight run log (combined Run 1 + Run 2, with Run 2 lasting 6h 47m):** [evidence/night-shift-final.log](./evidence/night-shift-final.log)
-- **Final morning report (6 PRs opened, 6 issues flagged for human review):** [evidence/morning-report-final.md](./evidence/morning-report-final.md)
-- **Interrupted Run 1 log (`~1h 58m` before power cut):** [evidence/run1-interrupted.log](./evidence/run1-interrupted.log)
-- **Run 1 morning report:** [evidence/morning-report.md](./evidence/morning-report.md)
-- **SonarQube Cloud (this repo):** https://sonarcloud.io/project/overview?id=Omkar4140_WeMakeDev_demo
-- **Target repo (tech-debt backlog):** https://github.com/Omkar4140/WeMakeDev_target (SonarQube: https://sonarcloud.io/project/overview?id=Omkar4140_WeMakeDev_target)
+[![Live Dashboard](https://img.shields.io/badge/Live_Dashboard-GitHub_Pages-f59e0b?style=flat-square&logo=githubpages&logoColor=white)](https://omkar4140.github.io/WeMakeDev_demo/)
+[![Demo Video](https://img.shields.io/badge/Demo_Video-YouTube-ef4444?style=flat-square&logo=youtube&logoColor=white)](https://youtu.be/SdeJSH79vIg)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.18.0-339933?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](./LICENSE)
 
-## Setup
+**[Live Dashboard](https://omkar4140.github.io/WeMakeDev_demo/)** · **[Watch Demo](https://youtu.be/SdeJSH79vIg)** · **[Overnight Run Log](./evidence/night-shift-final.log)** · **[Morning Report](./evidence/morning-report-final.md)** · **[Target Repo](https://github.com/Omkar4140/WeMakeDev_target)**
+
+</div>
+
+---
+
+## Demo Video
+
+<div align="center">
+
+[![Tech Debt Night Crew — Fixing SonarQube Issues Overnight with Omega & Tirion](https://img.youtube.com/vi/SdeJSH79vIg/maxresdefault.jpg)](https://youtu.be/SdeJSH79vIg)
+
+*Click the thumbnail to watch on YouTube (under 3 minutes) — covers the architecture, real CLI `Ctrl+C` resume, Tirion sessions, and the live interactive snapshot.*
+
+</div>
+
+---
+
+## Overnight Results at a Glance
+
+> **Honest run note:** Run 1 stopped after `~1h 58m` (suspected power cut). Run 2 resumed with all `processedKeys` intact and ran **`6h 47m` unattended** — **`8h 45m` combined** with zero duplicate pull requests.
+
+| Metric | Result | Proof |
+| :--- | :--- | :--- |
+| **Unattended Run 2** | **`6h 47m`** (`407.1 min`, Cycles 1–9) | [night-shift-final.log](./evidence/night-shift-final.log) |
+| **Combined Night Shift** | **`8h 45m`** (Run 1 `1h 58m` + Run 2 `6h 47m`) | [run1-interrupted.log](./evidence/run1-interrupted.log) · [night-shift-final.log](./evidence/night-shift-final.log) |
+| **Issues Attempted** | **`12 / 12`** open backlog issues (+ 1 merged baseline PR `#2`) | [morning-report-final.md](./evidence/morning-report-final.md) |
+| **Verified PRs Opened** | **`6`** (`#3`–`#8`, all **SonarQube PR Gate `OK`**) | [Target Repo PRs](https://github.com/Omkar4140/WeMakeDev_target/pulls) |
+| **Safely Blocked / Skipped** | **`6`** (`3` Vitest failures + `3` no-change skips — **0 broken PRs pushed**) | [morning-report-final.md](./evidence/morning-report-final.md) |
+| **Transient Poll Retries** | **`8`** survived (`5× HTTP 404`, `1× fetch failed`, `2× status=NONE`) | [night-shift-final.log](./evidence/night-shift-final.log) |
+| **Exit-1 Recoveries** | **`2`** PRs recovered via working-tree check (`#5`, `#7`) | [night-shift-final.log](./evidence/night-shift-final.log) |
+| **Orchestrator Quality Gate** | **`OK`** (`0` bugs, `0` vulns, `0` smells, `0` hotspots, `0.0%` dup) | [SonarCloud Overview](https://sonarcloud.io/project/overview?id=Omkar4140_WeMakeDev_demo) |
+| **Tests & Typecheck** | `31/31` target Vitest · `4/4` demo Vitest · `0` `tsc` errors | `npm test` · `npx tsc --noEmit` |
+
+---
+
+## Architecture
+
+Every open SonarQube issue runs through a durable `@future-agi/omega-core` workflow graph. **Omega** guarantees the shift survives restarts, **Tirion** writes surgical single-line patches in strict `fail-on-ask` mode, and **SonarQube Cloud + Vitest** block anything broken before it can merge.
+
+```mermaid
+flowchart LR
+    SQ["SonarQube Cloud\n(Open Issues API)"] --> SC["Scout Agent\nsrc/scout.ts"]
+    SC -->|"Prioritized backlog\n(skip processedKeys)"| OM["Omega Runtime\nsrc/omega.ts"]
+
+    subgraph WF["Per-Issue Durable Workflow (agent workflow graph)"]
+        direction LR
+        IN["input"] --> FX["fix_issue\n(Fixer · src/fixer.ts)"]
+        FX -->|"fixed: true/false"| VF["verify_fix\n(Gatekeeper · src/gatekeeper.ts)"]
+        VF --> OUT["output"]
+    end
+
+    OM --> WF
+    FX <-->|"tirion --prompt\n(Ollama qwen2.5:7b)"| TR["Tirion CLI\nFresh clone + diff fence"]
+    VF --> VT{"npm test\n(Vitest)"}
+    VT -->|"Pass"| PR["Push branch &\nopen GitHub PR"]
+    PR --> QG{"Poll SonarQube\nPR Quality Gate"}
+    QG -->|"OK"| OK["Keep PR open\nfor human review"]
+    QG -->|"ERROR"| CL["Close PR with\nfailure comment"]
+    VT -->|"Fail"| BL["Block push\n(0 broken PRs)"]
+    WF -.->|"atomic temp + rename"| CP[("runs/omega-checkpoint.json\nruns/checkpoint.json")]
+    OM --> RP["Reporter Agent\nsrc/reporter.ts"]
+    RP --> MR["reports/morning-report.md"]
+```
+
+---
+
+## Crash-Safe Resume (Pull-the-Plug Flow)
+
+Both the outer loop (`src/state.ts`) and the inner Omega workflow (`src/omega.ts`) persist checkpoints atomically via write-temp-then-rename so a crash never corrupts state or duplicates already-processed PRs.
+
+```mermaid
+sequenceDiagram
+    participant CLI as npm run nightly
+    participant Outer as Outer Loop (checkpoint.json)
+    participant Omega as Omega Runner (omega-checkpoint.json)
+    participant Fix as Fixer (Tirion)
+    participant Gate as Gatekeeper (Vitest + Sonar)
+
+    CLI->>Outer: Load checkpoint / state
+    Outer->>Outer: Skip completed processedKeys
+    Outer->>Omega: runIssueThroughOmega(issue, workDir)
+    Omega-->>Omega: Save checkpoint (after_superstep: input)
+    Omega->>Fix: Run fix_issue
+    Fix-->>Omega: { fixed: true }
+    Omega-->>Omega: Save checkpoint (after_superstep: fix_issue)
+    Note over CLI,Gate: Process killed (Ctrl+C / power cut)
+    CLI->>Outer: Restart npm run nightly
+    Outer->>Omega: Issue key matches saved checkpoint
+    Omega->>Omega: runner.resume(...) — skip completed steps
+    Omega->>Gate: Run verify_fix
+    Gate-->>Outer: { success: true, prUrl }
+    Outer-->>Outer: Append processedKeys & persist atomically
+```
+
+---
+
+## How the Agents Work Together
+
+| Role | File | Responsibility |
+| :--- | :--- | :--- |
+| **Scout** | [`src/scout.ts`](./src/scout.ts) | Queries `${SONAR_HOST_URL}/api/issues/search?componentKeys=<SONAR_PROJECT_KEY>&statuses=OPEN&ps=100`, keeps single-file issues with numeric line numbers, prioritizes `PREFERRED_RULES` (`S6861`, `S1481`, `S1128`, `S3504`, `S1854`), sorts remaining issues `INFO` → `BLOCKER`, and caps at `MAX_ISSUES_TOTAL` (default `20`). |
+| **Omega Workflow** | [`src/omega.ts`](./src/omega.ts) | Wraps each issue in a `defineWorkflow` graph (`input → fix_issue → verify_fix → output`) via `AgentWorkflowRunner` + `OmegaRuntime`, checkpointing atomically to `runs/omega-checkpoint.json` on every `workflow.checkpointed` event. |
+| **Fixer** | [`src/fixer.ts`](./src/fixer.ts) | Clones `TARGET_REPO_URL` fresh into `workDir`, creates branch `nightcrew-<lowercase key>`, runs `npm install --no-audit --no-fund`, and invokes `TIRION_BIN` (`--prompt`, `--cd`, `--prompt-permission-mode`, `--timeout 900`). Checks the working tree even on non-zero exits (other than `ENOENT`), enforces a `±2`-line diff fence around the reported line, and commits only clean, targeted edits. |
+| **Gatekeeper** | [`src/gatekeeper.ts`](./src/gatekeeper.ts) | Runs `npm test` in `workDir`. Only on pass does it push the branch and open a PR with `gh pr create`, then polls `/api/qualitygates/project_status` every `30s` (up to `15m`). `OK` keeps the PR open; `ERROR` closes it with `"Quality gate failed"`; timeout leaves it open and flags `gate timed out`. |
+| **Reporter** | [`src/reporter.ts`](./src/reporter.ts) | Writes `reports/morning-report.md` summarizing every attempted issue, opened PR URLs, and failures needing human attention. |
+| **Outer Loop** | [`src/index.ts`](./src/index.ts) · [`src/state.ts`](./src/state.ts) | Runs single (`--once`) or scheduled (`--nightly`) cycles over `NIGHTLY_HOURS`, filters out `processedKeys`, catches cycle errors in nightly mode, and persists `runs/state.json` + `runs/checkpoint.json` atomically. |
+
+---
+
+## Full Overnight Issue Ledger
+
+| # | Run / Cycle | Issue Key | File | Outcome | Notes |
+| :---: | :---: | :--- | :--- | :--- | :--- |
+| 1 | R1 · C1 | `AaKZOHGA3hb66CFtOIia` | `src/config.js` | [PR #3](https://github.com/Omkar4140/WeMakeDev_target/pull/3) · `QG OK` | `var` → `const` |
+| 2 | R1 · C2 | `AaKZOHGA3hb66CFtOIib` | `src/config.js` | Skipped | `no change produced` (15m Tirion timeout) |
+| 3 | R1 · C3 | `AaKZOHGA3hb66CFtOIic` | `src/config.js` | Blocked | `npm test` failed — never pushed |
+| 4 | R1 · C4 | `AaKZOHGA3hb66CFtOIid` | `src/config.js` | [PR #4](https://github.com/Omkar4140/WeMakeDev_target/pull/4) · `QG OK` | `var` → `const` |
+| 5 | R2 · C1 | `AaKZOHGA3hb66CFtOIie` | `src/config.js` | Skipped | `no change produced` |
+| 6 | R2 · C2 | `AaKZOHGA3hb66CFtOIif` | `src/config.js` | [PR #5](https://github.com/Omkar4140/WeMakeDev_target/pull/5) · `QG OK` | Recovered valid diff after Tirion exit `1` |
+| 7 | R2 · C3 | `AaKZOHGA3hb66CFtOIig` | `src/config.js` | [PR #6](https://github.com/Omkar4140/WeMakeDev_target/pull/6) · `QG OK` | `var` → `const` |
+| 8 | R2 · C4 | `AaKZOHGA3hb66CFtOIih` | `src/config.js` | [PR #7](https://github.com/Omkar4140/WeMakeDev_target/pull/7) · `QG OK` | Recovered valid diff after Tirion exit `1` |
+| 9 | R2 · C5 | `AaKZOHGA3hb66CFtOIii` | `src/config.js` | Skipped | Regex backtracking (`S8786`) — no change produced |
+| 10 | R2 · C6 | `AaKZOHF13hb66CFtOIiX` | `src/products.js` | Blocked | Regex (`S8786`) — `npm test` failed |
+| 11 | R2 · C7 | `AaKZOHF63hb66CFtOIiY` | `src/storage.js` | Blocked | Regex (`S8786`) — `npm test` failed (15m timeout) |
+| 12 | R2 · C8 | `AaKZOHFo3hb66CFtOIiW` | `src/formatters.js` | [PR #8](https://github.com/Omkar4140/WeMakeDev_target/pull/8) · `QG OK` | Added `String.localeCompare` (`S2871`) |
+
+*Baseline note: [PR #2](https://github.com/Omkar4140/WeMakeDev_target/pull/2) (`AaKZOHGA3hb66CFtOIiZ`) was merged before the overnight runs, bringing the original 13-issue SonarQube backlog down to the 12 open issues attempted above.*
+
+---
+
+## Quick Start
+
+<details>
+<summary><b>Prerequisites, Installation & Environment Variables</b> (click to expand)</summary>
 
 ### Prerequisites
 
-- Node.js `>=22.18.0` (required by `@future-agi/omega-core`)
-- `npm`
-- `git` (and `GIT_BIN` pointing to the executable)
-- GitHub CLI (`gh`), authenticated to push and manage pull requests in the target repository (plus `GH_BIN` pointing to the executable)
-- `tirion` (and `TIRION_BIN` pointing to the executable)
+- **Node.js `>=22.18.0`** (required by `@future-agi/omega-core`)
+- **`npm`**
+- **`git`** (and `GIT_BIN` pointing to the executable)
+- **GitHub CLI (`gh`)**, authenticated to push and manage pull requests in the target repository (plus `GH_BIN` pointing to the executable)
+- **`tirion`** (and `TIRION_BIN` pointing to the executable)
 
-### Installation and Configuration
+### Setup
 
 1. Install dependencies:
 
@@ -32,26 +167,28 @@ Note: the first overnight run stopped after about 2 hours (we believe a power cu
    npm install
    ```
 
-2. Copy `.env.example` to `.env` and set values for the variables the code reads:
+2. Copy `.env.example` to `.env` and fill in the required variables:
 
-   - `SONAR_TOKEN`: Bearer token used by Scout and Gatekeeper for SonarQube API requests (required).
-   - `SONAR_PROJECT_KEY`: SonarQube project key to query (required).
-   - `SONAR_HOST_URL`: SonarQube base URL (defaults to `https://sonarcloud.io`).
-   - `TARGET_REPO_URL`: Git URL cloned into `state.workDir` by Fixer (required).
-   - `GIT_BIN`: Full path to the `git` executable (required by `src/bins.ts`).
-   - `GH_BIN`: Full path to the `gh` executable (required by `src/bins.ts`).
-   - `TIRION_BIN`: Full path to the `tirion` executable (required by `src/bins.ts`).
-   - `WORK_DIR`: Optional directory for target repository clones (defaults to `path.join(os.tmpdir(), 'nightcrew-work')`).
-   - `NIGHTLY_HOURS`: Total runtime window for `--nightly` mode in hours (defaults to `7`).
-   - `MAX_ISSUES_PER_CYCLE`: Maximum number of unprocessed issues attempted per cycle (defaults to `3`).
-   - `MAX_ISSUES_TOTAL`: Maximum number of issues returned by Scout from SonarQube (defaults to `20`).
-   - `CYCLE_PAUSE_MINUTES`: Pause between nightly cycles in minutes (defaults to `15`).
-   - `TIRION_PERMISSION_MODE`: Permission mode passed to `tirion --prompt-permission-mode` (defaults to `fail-on-ask`).
-   - `PREFERRED_RULES`: Comma-separated SonarQube rule IDs prioritized before other open issues (defaults to `javascript:S6861,javascript:S1481,javascript:S1128,javascript:S3504,javascript:S1854`).
+   | Variable | Required | Default | Purpose |
+   | :--- | :---: | :--- | :--- |
+   | `SONAR_TOKEN` | Yes | — | Bearer token for SonarQube API requests |
+   | `SONAR_PROJECT_KEY` | Yes | — | SonarQube project key to scan |
+   | `SONAR_HOST_URL` | No | `https://sonarcloud.io` | SonarQube base URL |
+   | `TARGET_REPO_URL` | Yes | — | Git URL cloned into `workDir` by Fixer |
+   | `GIT_BIN` | Yes | — | Full path to `git` executable (`src/bins.ts`) |
+   | `GH_BIN` | Yes | — | Full path to `gh` executable (`src/bins.ts`) |
+   | `TIRION_BIN` | Yes | — | Full path to `tirion` executable (`src/bins.ts`) |
+   | `WORK_DIR` | No | `<tmpdir>/nightcrew-work` | Target repo clone directory |
+   | `NIGHTLY_HOURS` | No | `7` | Total runtime window for `--nightly` |
+   | `MAX_ISSUES_PER_CYCLE` | No | `3` | Max unprocessed issues attempted per cycle |
+   | `MAX_ISSUES_TOTAL` | No | `20` | Max issues selected by Scout |
+   | `CYCLE_PAUSE_MINUTES` | No | `15` | Pause between nightly cycles |
+   | `TIRION_PERMISSION_MODE` | No | `fail-on-ask` | Passed to `tirion --prompt-permission-mode` |
+   | `PREFERRED_RULES` | No | `javascript:S6861,javascript:S1481,javascript:S1128,javascript:S3504,javascript:S1854` | Comma-separated SonarQube rules prioritized first |
 
-   > Note: `src/gatekeeper.ts` currently uses `GIT_BIN`/`GH_BIN` for branch lookup and closing failed PRs, and invokes `git`/`gh` directly from `PATH` for `git push` and `gh pr create`, so `git` and `gh` should also be on `PATH`.
+   > Note: `src/gatekeeper.ts` uses `GIT_BIN`/`GH_BIN` for branch lookup and closing failed PRs, and invokes `git`/`gh` directly from `PATH` for `git push` and `gh pr create`, so `git` and `gh` should also be on `PATH`.
 
-3. Run the typecheck, tests, or orchestrator:
+3. Run typecheck, tests, or the orchestrator:
 
    ```bash
    npx tsc --noEmit
@@ -60,56 +197,63 @@ Note: the first overnight run stopped after about 2 hours (we believe a power cu
    npm run nightly
    ```
 
-## Workflow Steps
+</details>
 
-1. **Scout** (`src/scout.ts`): Calls `${SONAR_HOST_URL}/api/issues/search?componentKeys=<SONAR_PROJECT_KEY>&statuses=OPEN&ps=100` with `Authorization: Bearer <SONAR_TOKEN>`, keeps single-file issues with a numeric line number, prioritizes rules in `PREFERRED_RULES` (default `javascript:S6861,javascript:S1481,javascript:S1128,javascript:S3504,javascript:S1854`), sorts remaining issues from lowest to highest severity (`INFO` through `BLOCKER`), and caps the list at `MAX_ISSUES_TOTAL` (default `20`).
-2. **Fixer** (`src/fixer.ts`): Deletes `workDir` (`state.workDir`, defaulting to `path.join(os.tmpdir(), 'nightcrew-work')`) if it exists, clones `TARGET_REPO_URL` into `workDir`, checks out branch `nightcrew-<lowercase issue key>`, installs dependencies with `npm install --no-audit --no-fund`, and runs `TIRION_BIN` with `['--prompt', prompt, '--cd', workDir, '--prompt-permission-mode', TIRION_PERMISSION_MODE, '--timeout', '900']`. If `tirion` exits non-zero (other than `ENOENT`), Fixer still checks the working tree after `git reset --mixed` so valid edits are not discarded blindly. If there are no changes it logs `no change produced` and returns `false`; if the diff does not fall within ±2 lines of the reported line it reverts and logs `edit missed the reported line`; otherwise it runs `git add -A` and `git commit -m <issue.message>` and returns `true`.
-3. **Gatekeeper** (`src/gatekeeper.ts`): Runs `npm test` in `workDir`. If tests pass, pushes the branch to `origin`, creates a pull request with `gh pr create`, extracts the PR number after `/pull/`, and polls `/api/qualitygates/project_status` with `projectKey` and `pullRequest` every 30 seconds for up to 15 minutes using the Bearer token. Returns `{ success: true, prUrl }` on `OK`. On `ERROR`, runs `gh pr close <number> --comment "Quality gate failed"` and returns `{ success: false, error }`. If 15 minutes pass without `OK` or `ERROR`, leaves the PR open and returns `{ success: false, error: 'gate timed out' }`.
-4. **Reporter** (`src/reporter.ts`): Writes `reports/morning-report.md` summarizing every entry in `state.results` and listing failures that need human review.
+<details>
+<summary><b>Pull-the-Plug Test Walkthrough & Runtime Files</b> (click to expand)</summary>
 
-## How the Agents Hand Off
+### Pull-the-Plug Test
 
-- **Outer loop and state (`src/index.ts`, `src/state.ts`)**: `executeWorkflow` loads `runs/checkpoint.json` if present, otherwise `runs/state.json`. When `state.step` is `IDLE`, `SCOUT`, `COMPLETED`, or `FAILED`, it runs `runScout()`, filters out keys already in `state.processedKeys`, slices to `MAX_ISSUES_PER_CYCLE` (default `3`), and saves the state. After each issue finishes, its key is appended to `state.processedKeys` and its outcome is appended to `state.results`, then persisted to `runs/checkpoint.json` and `runs/state.json`. When all queued issues for the cycle finish, `runReporter(state)` runs and `state.step` is set to `COMPLETED`.
-- **Per-issue Omega workflow (`src/omega.ts`)**: For each issue, `src/index.ts` calls `runIssueThroughOmega(issue, state.workDir)`. It registers two tools in a `ToolRegistry` (`fix_issue` wrapping `runFixer`, and `verify_fix` wrapping `runGatekeeper`) and executes a `defineWorkflow` graph via `AgentWorkflowRunner` and `OmegaRuntime`:
-  - `input` receives `{ issue, workDir }`.
-  - `fix_issue` runs `runFixer(issue, workDir)` and outputs `{ fixed }`.
-  - `verify_fix` reads `fixed` from `{{nodes.fix_issue.content.fixed}}`. When `fixed` is `false`, it returns `{ success: false, error: 'no change produced' }` without running `runGatekeeper`. When `fixed` is `true`, it calls `runGatekeeper(issue, workDir)` and outputs the gatekeeper result.
-  - `output` reads `nodes.verify_fix.content` and returns it to `src/index.ts`.
-  - On each `workflow.checkpointed` event, `checkpointSaver` writes `{ workflowRunId, checkpoint }` to `runs/omega-checkpoint.json.tmp` and renames it to `runs/omega-checkpoint.json`.
-- **Nightly error handling**: `executeWorkflow` logs the error, persists `state.step = 'FAILED'`, and rethrows. In `--nightly` mode, `main()` catches the error, logs it via `logMessage`, waits `CYCLE_PAUSE_MINUTES` (capped to the remaining `NIGHTLY_HOURS` window), and continues to the next cycle. In single-run mode (`npm run once`), `main()` logs the error and exits with code `1`.
-
-## Pull-the-Plug Test
-
-1. Configure `.env` with valid SonarQube and target repository credentials, then start:
+1. Configure `.env` with valid SonarQube and target repo settings, then run:
 
    ```bash
    npm run nightly
    ```
 
-2. Wait until `runs/omega-checkpoint.json` has been written and the run is mid-issue (for example, while `verify_fix` is polling SonarQube after `fix_issue` has completed).
-3. Kill the process (for example with `Ctrl+C` or terminating the Node process).
+2. Wait until `runs/omega-checkpoint.json` is written and an issue is in progress.
+3. Kill the process (`Ctrl+C` or terminate Node).
 4. Without deleting `runs/`, restart:
 
    ```bash
    npm run nightly
    ```
 
-5. Watch the logs in `runs/night-shift.log` (or stdout): `src/index.ts` loads `runs/checkpoint.json` at `step: "FIXER"` and calls `runIssueThroughOmega` for the unfinished issue. Because `runs/omega-checkpoint.json` contains a checkpoint whose `state.input.issue.key` matches the current issue key, `src/omega.ts` logs `Resuming Omega workflow from checkpoint for issue <key>` and calls `runner.resume(...)`, continuing from the saved checkpoint rather than restarting completed steps.
+5. Check `runs/night-shift.log` (or stdout): `src/index.ts` loads `runs/checkpoint.json` at `step: "FIXER"`, skips `scout`, and `src/omega.ts` logs `Resuming Omega workflow from checkpoint for issue <key>` before calling `runner.resume(...)`.
 
-## Runtime Files
+### Runtime Files
 
-- `runs/state.json`: Latest persisted `WorkflowState` (including `processedKeys` and `results`).
-- `runs/checkpoint.json`: Atomic outer-loop checkpoint.
-- `runs/omega-checkpoint.json`: Atomic Omega workflow checkpoint for the active issue.
-- `runs/night-shift.log`: Timestamped execution log.
-- `WORK_DIR` (default `path.join(os.tmpdir(), 'nightcrew-work')`): Target repository clone directory overwritten on each `runFixer` call.
-- `reports/morning-report.md`: Generated markdown summary report.
+- `runs/state.json` — latest persisted `WorkflowState` (`processedKeys`, `results`)
+- `runs/checkpoint.json` — atomic outer-loop checkpoint
+- `runs/omega-checkpoint.json` — atomic Omega workflow checkpoint for the active issue
+- `runs/night-shift.log` — timestamped execution log
+- `WORK_DIR` (default `<tmpdir>/nightcrew-work`) — fresh target repo clone per Fixer run
+- `reports/morning-report.md` — generated markdown handover report
+
+</details>
+
+---
+
+## Evidence & Links
+
+- **Live interactive dashboard:** https://omkar4140.github.io/WeMakeDev_demo/ *(static GitHub Pages snapshot; "Run Tests" displays recorded results on Pages and runs live via the local dashboard server)*
+- **Demo video (`< 3 min`):** https://youtu.be/SdeJSH79vIg
+- **SonarCloud (orchestrator — `OK`):** https://sonarcloud.io/project/overview?id=Omkar4140_WeMakeDev_demo
+- **Target repo (`inventory-tracker`):** https://github.com/Omkar4140/WeMakeDev_target · [SonarCloud backlog](https://sonarcloud.io/project/overview?id=Omkar4140_WeMakeDev_target)
+- **Archived evidence:** [night-shift-final.log](./evidence/night-shift-final.log) · [morning-report-final.md](./evidence/morning-report-final.md) · [run1-interrupted.log](./evidence/run1-interrupted.log) · [morning-report.md](./evidence/morning-report.md)
+
+---
 
 ## Tools Used
 
 - **Tirion** (Sonar) — primary coding agent used to build the project and invoked autonomously by Fixer to patch SonarQube issues.
 - **Omega** (`@future-agi/omega-core`, `@future-agi/omega-memory`, `@future-agi/omega-sdk`) — durable per-issue workflow orchestration and checkpointing.
-- **SonarQube Cloud** — issue discovery and PR/main quality gate verification.
+- **SonarQube Cloud** — issue discovery, PR quality gate verification, and live badges above.
 - **Ollama (`qwen2.5:7b`)** — local model runtime used with Tirion during the overnight runs.
 - **Vitest & TypeScript** — verification gates and unit tests.
-- **Antigravity** (Google) — pre-submission audit, README/gitignore cleanup, and demo video timing adjustment. *(Add any other coding assistants used during development here.)*
+- **Antigravity** (Google) — pre-submission audit, README/gitignore polish, and demo video timing adjustment. *(Add any other coding assistants used during development here.)*
+
+---
+
+## License
+
+[MIT](./LICENSE) — built for the [WeMakeDevs Night Shift Hackathon](https://www.wemakedevs.org/hackathons/nightshift).
