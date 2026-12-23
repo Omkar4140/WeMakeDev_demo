@@ -9,3 +9,7 @@ target-repo/
 reference/
 work/
 work-test/
+recordings_for_yt/
+dashboard/dist/
+dashboard/*.html
+dashboard/*_files/
