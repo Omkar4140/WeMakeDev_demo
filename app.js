@@ -358,7 +358,7 @@ function renderNight() {
         <button class="pill-btn sm ${state.runScope === 'all' ? 'active' : 'ghost'}" data-run-scope="all">All runs (${snap.issues.length})</button>
         ${snap.runs.map((r) => `
           <button class="pill-btn sm ${state.runScope === String(r.runNumber) ? 'active' : 'ghost'}" data-run-scope="${r.runNumber}">
-            Run ${r.runNumber}${r.interrupted ? ' · ~2h' : ' · resumed'}
+            Run ${r.runNumber}${r.cyclePauseMinutes ? ` · ${r.cyclePauseMinutes}m pause` : ''}${r.interrupted ? ' · ~2h' : ' · resumed'}
           </button>
         `).join('')}
       </div>
@@ -458,6 +458,7 @@ function renderNight() {
       ${showInterruptNote ? `
         <div class="note-line">
           <strong style="color:var(--amber)">Honest run note:</strong> Run 1 stopped after ~2h (README notes a probable power cut). Run 2 resumed with all processed keys preserved in <code>runs/checkpoint.json</code> — zero duplicate PRs opened.
+          Both runs used <code>${esc(snap.config.targetModel || 'ollama:qwen2.5:7b')}</code>, <code>${esc(snap.config.maxIssuesPerCycle)}</code> issue per cycle, with a <code>30m</code> pause in Run 1 and <code>${esc(snap.config.cyclePauseMinutes)}m</code> pause in Run 2.
         </div>
       ` : ''}
     </div>
@@ -533,8 +534,8 @@ function renderCrew() {
           A ±2-line diff fence reverts off-target edits, and working-tree checks even recover valid patches after exit 1.
         </p>
         <div class="crew-proof">
-          permission: ${esc(snap.config.permissionMode)} · timeout: 900s<br />
-          recovered from exit 1: ${s.tirionNonZeroSuccesses} PRs (PR #5 &amp; PR #7)
+          model: ${esc(snap.config.targetModel || 'ollama:qwen2.5:7b')} · ${esc(snap.config.maxIssuesPerCycle)} issue/cycle · ${esc(snap.config.cyclePauseMinutes)}m pause<br />
+          permission: ${esc(snap.config.permissionMode)} · recovered exit 1: ${s.tirionNonZeroSuccesses} PRs (#5 &amp; #7)
         </div>
         <div class="crew-foot">
           <span>Single-line discipline</span>
@@ -930,10 +931,10 @@ function renderStack() {
     const steps = ck?.state?.steps || [];
     body = `
       <div class="kv-grid" style="margin-bottom:16px">
-        <div class="kv"><div class="kv-k">workflowRunId</div><div class="kv-v" style="font-size:11px">${esc(snap.omegaCheckpoint?.workflowRunId || '—')}</div></div>
-        <div class="kv"><div class="kv-k">phase</div><div class="kv-v text-ok">${esc(ck?.phase || '—')}</div></div>
-        <div class="kv"><div class="kv-k">superstep</div><div class="kv-v">${esc(ck?.superstep ?? '—')}</div></div>
-        <div class="kv"><div class="kv-k">graphFingerprint</div><div class="kv-v" style="font-size:10.5px">${esc((ck?.graphFingerprint || '').slice(0, 20))}…</div></div>
+        <div class="kv"><div class="kv-k">model</div><div class="kv-v" style="font-size:11.5px">${esc(snap.config.targetModel || 'ollama:qwen2.5:7b')}</div></div>
+        <div class="kv"><div class="kv-k">issues / cycle</div><div class="kv-v">${esc(snap.config.maxIssuesPerCycle)}</div></div>
+        <div class="kv"><div class="kv-k">cycle pause</div><div class="kv-v">${esc(snap.config.cyclePauseMinutes)}m <span class="faint" style="font-size:10.5px">(R1: 30m)</span></div></div>
+        <div class="kv"><div class="kv-k">phase / step</div><div class="kv-v text-ok">${esc(ck?.phase || '—')} · S${esc(ck?.superstep ?? '—')}</div></div>
       </div>
       <div class="step-list" style="margin-bottom:16px">
         ${steps.map((st) => {
